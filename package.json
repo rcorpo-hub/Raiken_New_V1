@@ -8,11 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "test:workspace:prepare": "node scripts/prepare-workspace-tests.cjs",
-    "test:workspace": "node tests/owner-workspace.cjs",
-    "test:conveyancing": "node tests/conveyancing.cjs",
-    "test:conveyancing:people": "node tests/conveyancing-people.cjs",
-    "preview:local": "node scripts/local-preview.cjs"
+    "test:answers": "node tests/submission-answers.cjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
@@ -34,7 +30,6 @@
     "@types/node": "^22.13.5",
     "@types/react": "^19.0.10",
     "@types/react-dom": "^19.0.4",
-    "playwright": "1.58.2",
     "postcss": "^8.5.3",
     "tailwindcss": "^4.0.9",
     "typescript": "^5.7.3"

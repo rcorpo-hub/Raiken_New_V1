@@ -1,14 +1,12 @@
 # Approved public forms
 
-Updated 19 November 2026 from the owner's four menu screenshots, with Appointment booking explicitly retained. There are **12 forms** before the owner publishes any additional custom forms.
+Updated 2 December 2026 after the client requested removing New Client Questionnaire and Rideshare / Taxi GST. There are **10 forms** before the owner publishes any additional custom forms. Appointment booking is retained.
 
 | Service | Form | Public path |
 | --- | --- | --- |
 | Personal tax | New Individual Client Form | /new-individual-client-form |
 | Personal tax | New Individual Tax File Number Application | /new-individual-tax-file-number-application |
 | Personal tax | New Individual ABN Application | /new-individual-abn-application |
-| Personal tax | New Client Questionnaire Form | /new-client-questionnaire-form |
-| Personal tax | Rideshare / Taxi GST | /rideshare-taxi-gst |
 | Personal tax | Rental Property Summary | /rental-property-summary |
 | Business accounting — Company | New Company Registration | /new-company-registration |
 | Business accounting — Company | New Company Client Form | /new-company-client-form |
@@ -17,12 +15,12 @@ Updated 19 November 2026 from the owner's four menu screenshots, with Appointmen
 | Conveyancing | New Client Conveyancing Form | /nc |
 | Appointments | Appointment Booking Form | /appointment-booking-form |
 
-The /appointment alias still opens Appointment booking. The three homepage service links filter to 6 Personal, 4 Business and 1 Conveyancing form. Appointment booking is also available from the full directory and site navigation.
+The /appointment alias still opens Appointment booking. The three homepage service links filter to 4 Personal, 4 Business and 1 Conveyancing form. Appointment booking is also available from the full directory and site navigation.
 
 All other form components, page routes, validation contracts and catalog definitions have been deleted, including the old purchaser/vendor forms. Contact remains an office-information page. Newsletter signup and the enquiry components are removed. A small URL tombstone list prevents removed form URLs from being reused accidentally; it contains no questions or rendering code. Historical SQL migrations remain in sequence for reproducible database setup.
 
-The owner explicitly approved deleting the existing local test data. Verified synthetic submissions, linked clients/reviews/jobs, QA forms/pages, dummy drafts and test activity entries were deleted. Login accounts, permissions, office settings, actual website content and the twelve approved forms remain. No hosted database was changed.
+The earlier local synthetic data and Docker testing environment have been removed. Login/access settings and hosted website content are preserved. The two newly retired forms have no rendering code or catalog field definitions; their old URLs and submission endpoints reject access, and published database fallbacks cannot reintroduce them into the directory or sitemap.
 
-Apply all twelve migrations through `20261119000001_delete_unused_forms.sql`. This final migration deletes removed form definitions only when they have no submissions; it refuses to erase any referenced submissions automatically. Local test-data cleanup is not a deployment migration and will not clear a hosted database.
+For the existing hosted project, run `supabase/setup/remove-two-personal-forms.sql` once in SQL Editor. It applies and records migration `20261202000000_remove_two_personal_forms.sql`, deletes the two definitions only if they have no submissions, and prevents republishing retired slugs. It deliberately refuses to delete submitted answers. The user applied this upgrade to the hosted project on 2 December 2026; read-only verification confirmed that the retired definitions are absent and the remaining 10 forms and versions are intact. Do not rerun it on that project. Fresh deployments should apply all fourteen migrations, or the fresh-only bundle, before seeding.
 
-Run `node tests/curated-forms.cjs` for the approved directory and removed URL checks. These checks create no final submissions or LiveSign requests. Owner regression tests intentionally create synthetic records and should run only in a disposable test database. No GitHub push was made.
+The retained `pnpm test:answers` check runs in memory. Directory, sitemap and removed-route checks should use the intended deployment without sending a real client form or LiveSign request.

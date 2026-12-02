@@ -10,7 +10,7 @@ Reference: [rcorpo-hub/conveyancing-form](https://github.com/rcorpo-hub/conveyan
 - Company / Trust retains the contact-the-firm instruction. There is no office
   selector; submissions retain the existing internal Adelaide assignment.
 - /nc/i-am-purchaser and /nc/i-am-vendor return 404, without redirects.
-  The older Buyer, Vendor Sales and Residential Property forms are now retired as part of the approved twelve-form public menu. The owner approved deletion of the synthetic local records.
+  The older Buyer, Vendor Sales and Residential Property forms are now retired as part of the earlier approved menu (now ten forms after the two Personal form removals). The owner approved deletion of the synthetic local records.
 - Answers and drafts are encrypted in Supabase. Drafts have an unguessable
   HttpOnly cookie, expire after 24 hours and are cleared on submission. No
   personal data is stored in localStorage or tracking cookies.
@@ -32,7 +32,7 @@ Reference: [rcorpo-hub/conveyancing-form](https://github.com/rcorpo-hub/conveyan
 
 ## Database and processing
 
-Apply all twelve migrations through 20261119000001_delete_unused_forms.sql in order.
+Apply all fourteen migrations through 20261202000000_remove_two_personal_forms.sql in order.
 It registers conveyancing-intake, archives the two retired forms, and adds
 shared sessions, cases, people, jobs and event tables. There is no table per
 submission. Existing submissions remain intact. Run the existing seed after
@@ -62,7 +62,7 @@ visible and retried within bounded limits.
    setup. Use a new production encryption key. Keep local fixtures, credentials
    and synthetic records out of the hosted project.
 2. Configure the new Supabase URL, public key, server-only service-role/secret
-   key and encryption key privately in .env.local and Vercel environment
+   key and encryption key privately in .env and Vercel environment
    settings. Set NEXT_PUBLIC_APP_URL and NEXT_PUBLIC_SITE_URL to the canonical
    HTTPS origin. Connecting GitHub to Vercel does not create database tables.
 3. Add the existing account's LIVESIGN_API_KEY and LIVESIGN_PARTNER_ID privately.
@@ -99,25 +99,16 @@ visible and retried within bounded limits.
 
 ## Verification and limits
 
-Run npm run test:conveyancing with the existing synthetic local Supabase workspace
-and QA accounts. OWNER_WORKSPACE_FIXTURES can reference an existing private test
-fixture directly; do not copy login/MFA credentials. The suite refuses a hosted
-database, disables real sends, blocks external fetches and injects simulated
-provider/mail transports. Created jobs are stopped after testing so synthetic
-records cannot be sent later when live mode is enabled.
+The local Docker integration suites and their synthetic accounts, records, screenshots and backup artifacts were removed on 2 December 2026 at the user's request. Earlier simulated results are historical evidence only, not commands that can be rerun from this checkout. The retained `pnpm test:answers` regression check runs entirely in memory.
 
-Executed results: conveyancing-results.json. Screenshots stay in ignored
-.diagnostics/conveyancing. Simulation does not prove live delivery, billing,
-account approvals, hosted scheduling, protected callbacks or real credentials.
-Standalone historical data has not been imported. Existing question/declaration
-and stamp-duty wording is retained without claiming legal approval.
+Hosted acceptance must separately confirm draft restoration, two/three-person purchaser and vendor journeys, encrypted receipt visibility, staff access, retries, worker scheduling and callback authentication. Keep LiveSign and outbound email disabled during configuration checks. There is no sandbox; do not submit a real request or enable delivery without explicit authorization. Local simulations never proved provider delivery, billing or owner approval behavior.
 
-## Participant restoration fix
+Standalone historical data has not been imported. Existing question/declaration and stamp-duty wording is retained without claiming legal approval.
 
-The editable setup now mounts after its saved draft has loaded. Restored buyer/seller and participant choices initialise together, so a default one-person setup cannot replace a saved group or overwrite newer choices. Failed initial loads display a retry action instead of collecting unsaved answers. Each person's controls have their own component identity, keeping names, dates and addresses separate when navigating between people. Saved-draft requests have bounded timeouts and expose safe save-error messages.
+## Participant restoration behavior
 
-Run npm run test:conveyancing:people for five simulated browser regressions covering restored two/three-person buyers and sellers, increasing the count, going back and retrying failed restoration. The integration suite also completes two- and three-person buyer/seller journeys into encrypted local receipts and checks every person's saved name/date. See conveyancing-people-results.json and conveyancing-results.json. Docker Desktop must be running for local Supabase autosave; its stopped engine caused the observed local save error.
+The editable setup mounts after its saved draft has loaded. Restored buyer/seller and participant choices initialise together, so a default one-person setup cannot replace a saved group or overwrite newer choices. Failed initial loads display a retry action instead of collecting unsaved answers. Each person's controls have their own component identity, keeping names, dates and addresses separate when navigating between people. Saved-draft requests have bounded timeouts and expose safe save-error messages.
 
-## Local startup dependency
+## Runtime database dependency
 
-Use npm run preview:local after a Windows restart or when local services have been closed. The launcher waits for the existing Supabase database and authentication service before opening the website, and holds the Docker startup process in the running preview session. Its local-only guard refuses hosted Supabase URLs and forces LiveSign/email off. Database files, schema, accounts and credentials are not recreated or copied. Docker and the terminal must stay running during local use; the hosted deployment will use the independent hosted project instead.
+The application now uses hosted Supabase. The old automatic Docker preview launcher and laptop-only database have been removed. Configure the intended application environment as described in [SETUP.md](SETUP.md); a localhost preview needs its own explicitly configured hosted connection and localhost application origin. A stopped laptop Docker engine no longer controls the hosted service.

@@ -1,98 +1,60 @@
 # Owner workspace setup
 
-The implementation runs at `/admin` alongside the existing public website. The hosted Supabase project and first real owner account are intentionally deferred until the user is ready. Local verification uses synthetic accounts and records only.
+Updated 2 December 2026. The application uses hosted Supabase. Its former laptop-only Docker database, synthetic accounts, integration fixtures and preview launcher have been removed. No Docker service is needed for the current setup.
 
-## What is available
+## Current hosted state
 
-- Authenticated dashboard, submission review/status/notes, read-only original answers and retained historical correction history.
-- Client profiles, preferred-time appointment requests, private verified-document downloads, current operational counts and activity history.
-- Draft/publish website wording for home/service panels, contact/office details, team and footer; new text pages and blog posts; immutable published revisions and restore-as-new-version editing.
-- Managed forms with text, email, phone, number, date, paragraph, choice and checkbox fields. New forms appear in their selected service category.
-- Owner-managed staff permissions and office assignments. Application endpoints and database policies enforce those grants; client-side navigation is not the authorization boundary.
+The user applied the two-form removal SQL in Supabase SQL Editor and received a success result. Read-only verification confirms 10 published/versioned form registrations, 8 content records, two private storage buckets and no submissions or conveyancing cases. The schema contains 50 application tables. Migration 14 is included in source; its ledger row is written atomically by the applied SQL script. There are no client submissions, customers, conveyancing cases or owner accounts yet. Local cleanup does not alter hosted records.
 
-## Local setup
+The approved forms are 4 Personal, 4 Business (2 Company and 2 Trust), 1 combined Conveyancing at `/nc`, and 1 Appointment booking. The separate purchaser/vendor pages are retired. Contact details are at `/contact-us`. Monthly newsletters are website posts, not subscriber emails.
 
-Prerequisites: Node 22 or newer, pnpm, Supabase CLI and Docker Desktop. Keep Docker running. Do not reset a database that contains records you need.
+## Private configuration
+
+The current private credentials are in `.env` in this checkout. That file is ignored by Git and must stay private. Next.js loads `.env` automatically; setup commands explicitly load the same file. Do not replace its encryption key or reuse the removed local test credentials.
+
+For a new environment, use `example.env` as a variable-name template. Required settings include the matching Supabase project URL and public key, a server-only service-role/secret key, the existing encryption key for that database, and the exact application and public site origins. Never expose a server secret through a `NEXT_PUBLIC_` variable.
+
+For localhost development, use the same `.env` and temporarily set `NEXT_PUBLIC_APP_URL=http://localhost:3000`; keep it at the intended HTTPS application origin for live integration/deployment checks. Actions use the hosted project, so choose test data deliberately. Run `pnpm dev` after configuring the origin. Do not create another env file or replace the saved encryption key.
+
+## Existing project: apply the two-form removal
+
+This upgrade has already been applied to the current project; do not rerun it. For another project still on migrations 1–13, run the entire `supabase/setup/remove-two-personal-forms.sql` in that project's SQL Editor once. It removes New Client Questionnaire and Rideshare / Taxi GST definitions, records migration 14 and prevents republishing retired slugs. It refuses to erase submitted records. Do not run the fresh-only setup bundle on this configured project. The application already blocks their pages, submission endpoints, directory and sitemap even before this database upgrade.
+
+## Applying schema to a fresh project
+
+Keep all files in `supabase/migrations/`. Apply them in timestamp order using a linked Supabase CLI project as described in [the handover](DEPLOYMENT-HANDOVER.md). Alternatively, for a genuinely fresh project only, run the complete `supabase/setup/hosted-first-run.sql` in its SQL Editor. It applies the fourteen migrations and migration history in one transaction and refuses a project with existing public tables. Do not rerun it on the already configured project, reset that project, or delete migration history.
+
+The optional `supabase/setup/conveyancing-scheduler.sql` is a separate integration setup step; it is not enabled by the seed.
+
+## Initial content and configuration checks
 
 ```powershell
-pnpm install --frozen-lockfile
-supabase start
-supabase migration up --local
+node --env-file=.env scripts/seed-workspace.mjs
+node --env-file=.env scripts/check-workspace-config.mjs
 ```
 
-Copy `.env.example` to the ignored `.env.local`. Read the local project URL and keys privately from Supabase; do not paste credentials into chat or commit them. Configure the public URL/anon key, server-only service-role key and `NEXT_PUBLIC_APP_URL=http://localhost:3000`. Generate a random 32-byte encryption key, represented as 64 hex characters, and save it directly to `.env.local` and a protected backup. Never use zeros or reuse a test key for production. All three server settings must belong to this same local project.
+The seed preserves existing content and creates no client records or users. It initializes 9 legacy registrations plus the migration-created combined conveyancing form, 8 content records and private `quarantine-uploads` / `verified-documents` buckets. These are required application records, not test fixtures. Do not rerun the seed to overwrite owner edits. The configuration check is read-only and is not full acceptance testing.
+
+## Auth, Vercel and first owner — remaining steps
+
+1. Keep the email/password provider enabled and disable public signups. Configure TOTP/MFA. Set Supabase Auth Site URL to `https://raiken-new-v1.vercel.app` and allow the exact `https://raiken-new-v1.vercel.app/auth/confirm` callback. Confirm these settings in the dashboard; migrations do not configure hosted Auth settings.
+2. Set the matching environment values on the correct Vercel project and redeploy. Keep `LIVESIGN_MODE=disabled` and `CONVEYANCING_EMAIL_ENABLED=false` until real sends are explicitly authorized. Public variables require a rebuild. Saving credentials on this PC does not update Vercel.
+3. Provision the first owner's email/password privately through Supabase Auth only after the previous steps. After confirming the exact account in Supabase Auth, run `node --env-file=.env scripts/bootstrap-owner.mjs --email=OWNER_EMAIL` locally, replacing the placeholder with that account's email. The helper looks up the confirmed account; it does not create users or send email. Do not place a password in Git, chat or command-line arguments. Keep owner credentials and recovery information in approved private storage.
+4. Sign in at `/admin/login`, enroll an authenticator and verify MFA. Private records require an AAL2 session. Test owner access, staff permission boundaries, sign-out and recovery on the intended hosted environment.
+5. Check Information and blog draft/publish behavior on the live Vercel website with temporary wording and restoration. Do not treat a successful local build as this acceptance check.
+
+## Retained checks
 
 ```powershell
-node --env-file=.env.local scripts/seed-workspace.mjs
-pnpm dev
-```
-
-The seed is idempotent and creates no accounts or client submissions. Apply all migrations before seeding. The combined conveyancing form is now at /nc; the two separate purchaser/vendor pages are retired. The approved public directory has 12 forms: 6 Personal, 4 Business (2 Company and 2 Trust), 1 combined Conveyancing and 1 Appointment booking. Other registrations and their form code are deleted. The owner approved removal of the local synthetic records; accounts and access settings remain. Contact details remain at /contact-us without an enquiry form. Newsletter signup is retired. See [CONVEYANCING.md](CONVEYANCING.md) for LiveSign, email, scheduler and environment setup. These integrations remain disabled until explicitly configured.
-
-## Hosted Supabase project, before owner setup
-
-1. Create the agreed Raikan Corporation project in Sydney. Confirm its project reference; retain the database password privately.
-2. Use a fresh project for this application. If it already contains business data, take a backup and review all migrations first: the owner migration replaces application-table access policies. This is not an upgrade to apply blindly to an unrelated database.
-3. Authenticate the CLI locally, link the exact project reference, inspect the migration list and preview the push before applying it:
-
-```powershell
-supabase login
-supabase link --project-ref YOUR_PROJECT_REFERENCE
-supabase migration list
-supabase db push --linked --dry-run
-supabase db push --linked
-```
-
-Apply the original foundation migration followed by all dated owner migrations in repository order, through `20261130000000_client_content_updates.sql`. No manual SQL edits or schema reset are needed.
-
-4. Fill the deployment environment with that project's URL, anon key and server-only service-role key, plus a new encryption key and the exact canonical HTTPS application URL. Set `NEXT_PUBLIC_SITE_URL` to the intended public domain. Do not carry `LOCAL_WORKSPACE_TEST=true` into the hosted environment. Never upload the local fixture file or local database.
-5. In Supabase Auth, keep the **email/password provider enabled** and disable **public user signups** globally. Enable authenticator/TOTP enrollment and verification. Set a strong minimum password length (local configuration uses 12). Add only the intended `/auth/confirm` redirect URLs, including localhost only while explicitly needed for development. Local `config.toml` does not configure the hosted project's Auth settings automatically.
-6. Configure and verify Auth email delivery before using staff invitations or password recovery. No submission receipt sender is enabled by this implementation. Auth invitations are a separate Supabase feature.
-7. Run the seed against the intended environment using its private env file. Confirm both `quarantine-uploads` and `verified-documents` remain **private**. The application serves verified downloads through permission-checked, audited, short-lived URLs.
-
-## First real owner — final step
-
-The owner email has not been selected or provisioned yet, as requested.
-
-1. Confirm the exact owner email with the user.
-2. Create and confirm that email's account in Supabase Auth using a private password or the configured invitation flow. Do not send a password through chat.
-3. Grant the initial owner through the server-only bootstrap script:
-
-```powershell
-node --env-file=.env.local scripts/bootstrap-owner.mjs --email=OWNER_EMAIL_HERE
-```
-
-The script requires an existing confirmed Auth account. The database permits one initial owner; it does not silently replace a different owner, create a public admin signup or accept a role from Auth user metadata.
-
-4. Sign in at `/admin/login`, enroll a real authenticator and verify a code. Private application data requires an AAL2 session even if someone calls REST/RPC endpoints directly.
-5. Check the owner can receive a synthetic form, review it, publish approved wording and sign out. Rehearse owner recovery privately before real client intake. Document responsibility for the Supabase account, authenticator recovery and encryption key backup.
-
-## Repeatable local checks
-
-These tests mutate data and staff grants, and are guarded to **only** accept a synthetic local Supabase URL at port 54321 and `LOCAL_WORKSPACE_TEST=true`. Never point them at a hosted database.
-
-```powershell
-pnpm exec playwright install chromium
-pnpm test:workspace:prepare
+pnpm test:answers
+pnpm typecheck
 pnpm build
-pnpm start
-# In a second terminal, while the app runs on localhost:3000:
-pnpm test:workspace
 ```
 
-For an already installed compatible Chromium, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to its executable. Fixture credentials and authenticator secrets are created only in ignored `.diagnostics/owner-workspace-fixtures.json`; do not open, share or commit it. Test output and screenshots go to ignored `.diagnostics/workspace-evidence/`. Public visibility is removed from test-created custom forms/pages after the run, while synthetic submissions/history are retained in the local database. The fixtures script aborts if a different initial owner already exists.
+The answer-rendering regression test needs no database, accounts, browser downloads or Docker. Historical browser/database verification is described in [VERIFICATION.md](VERIFICATION.md); its fixture scripts and local data were deliberately removed. Never redirect an old fixture suite to hosted Supabase.
 
-## Before accepting real clients
+## Content publishing and remaining launch work
 
-This local build is not a production launch approval. Connect hosted Auth/storage, verify backup and recovery, replace test credentials, review actual workflows and exercise the important negative access cases on staging. Configure a quarantine upload/verification/scanning pipeline before collecting new attachments. No scanner is bundled, and new metadata defaults to pending. Existing complex forms retain their original user interface until individually reviewed: the managed editor does not yet implement conditional/repeatable sections, signatures, calculations or upload fields. Do not publish an extracted replacement without confirming every required behavior. Appointment requests do not reserve calendar availability. Legal/retention wording and any legacy import need the client's decision.
+Website content supports draft/publish wording, team/contact/footer regions, static Information guides and blog/news posts with Taxation/Conveyancing topics and optional monthly editions. Save draft remains private; Publish updates the public page/listing. Both presentation colour options remain available.
 
-## Starting the local website after closing apps or restarting Windows
-
-Run npm run preview:local from the project folder and keep that terminal open while testing. This starts Docker Desktop in the background when needed, starts only the existing local project's core containers, waits for database/authentication/form readiness, and then starts Next.js with automatic code updates at http://localhost:3000. It does not reset the database or send LiveSign requests or email. npm run preview:local -- --production uses an existing production build instead.
-
-Running npm run dev alone starts Next.js without starting Supabase. If Docker is closed, the website can render its shell but cannot load or save form drafts. Reopen the local preview launcher and press Try again in the form once it reports Supabase is ready. Keep Docker Desktop open during local testing. Hosted Supabase will be independent of the laptop's Docker service after the separate hosted setup is completed.
-
-
-## Information and monthly website updates
-
-After the latest client-content migration, run the seed for the two new editable guide regions. The site lists Adelaide and Brisbane; closed-office historical records remain intact. Edit the guides under Website content. To publish an update, create a post, choose Taxation or Conveyancing and optionally select a monthly newsletter edition. Save draft keeps it private; Publish makes it appear in `/blog` and its topic/month filters. These are website posts only; no emails or recurring automation are enabled. The two presentation colour choices remain available as Orange and Original blue / purple.
+Before real client intake, verify backup/encryption-key recovery and owner recovery, approve legal/retention wording and decide on any legacy import. A quarantine scanning pipeline is still needed for real attachments. The managed form editor does not implement all conditional/repeatable/signature/calculation/upload behaviors of the dedicated legacy forms. Appointment requests do not reserve calendar slots. See the handover and conveyancing guide for integration delivery/scheduler acceptance.

@@ -1,5 +1,19 @@
 # Owner workspace verification
 
+## Client-approved form and environment update — 2 December 2026
+
+Validation passed: retained answer regression, TypeScript, production webpack build loading only `.env`, private configuration check and actual HTTP checks against a temporary production server. Both removed page URLs, `/apply` aliases and submission endpoints returned 404. General/Personal directories and sitemap exclude the removed slugs; appointment and conveyancing pages returned 200. Hosted submissions and conveyancing cases stayed at zero. The temporary server was stopped after these checks. Fresh SQL bundle migration bodies/history were verified against all 14 source files; migration 14 was subsequently executed by the user in SQL Editor, with its database effects verified read-only.
+
+The current catalog has 10 forms (4 Personal, 4 Business, 1 Conveyancing, 1 Appointment). New Client Questionnaire and Rideshare / Taxi GST pages/definitions have been deleted and their old URLs/API submissions are blocked. The user ran the existing-project SQL upgrade successfully. Read-only follow-up confirms 10 forms/versions, 8 content records, zero submissions/conveyancing cases and two private buckets; the removed definitions are absent. The script records migration 14 in the same transaction. All current private configuration is in `.env`, with `example.env` as the only template; older env filenames below are historical. LiveSign/email remain disabled and no verification request has been sent.
+
+
+## Current verification scope — 2 December 2026
+
+Cleanup validation passed: `pnpm test:answers`, TypeScript `--noEmit`, production `next build --webpack` (34 static generation steps), and `git diff --check`. Hosted read-only checks confirm 12 forms/versions, 8 content records, 0 submissions/customers/conveyancing cases, two nonpublic buckets and anonymous-access denial for submissions/profiles/draft columns. The configuration helper passed. Initial sandbox runs could not reach Google Fonts/Supabase; the network-enabled reruns passed. The build output and TypeScript cache were removed after validation. No hosted records, users, integrations or deployment settings were modified.
+
+The laptop-only Docker databases, synthetic integration suites/accounts/records, old screenshots and local backup artifacts were removed at the user's request. Results and evidence paths in older sections below describe historical runs; those deleted artifacts are no longer available locally. The SQL migrations, hosted setup scripts, hosted readiness evidence and in-memory answer-rendering regression remain. Hosted Auth, owner/Vercel connection and live publishing acceptance are still pending. See [SETUP.md](SETUP.md) for the current workflow.
+
+
 This is implementation evidence for the local core, not sign-off for every item in the earlier platform planning documents. Test accounts, authenticator enrollments, submissions, pages and document metadata are synthetic and confined to local Supabase.
 
 ## Latest local result

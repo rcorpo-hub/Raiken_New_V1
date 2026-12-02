@@ -11,7 +11,8 @@
 # Environment and secrets - NEVER COMMIT SECRETS
 .env
 .env.*
-!.env.example
+*.env
+!example.env
 *.pem
 *.key
 

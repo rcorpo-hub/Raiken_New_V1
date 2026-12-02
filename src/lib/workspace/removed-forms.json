@@ -50,5 +50,13 @@
   {
     "slug": "support",
     "path": "/support"
+  },
+  {
+    "slug": "new-client-questionnaire-form",
+    "path": "/new-client-questionnaire-form"
+  },
+  {
+    "slug": "rideshare-taxi-gst",
+    "path": "/rideshare-taxi-gst"
   }
 ]

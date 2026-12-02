@@ -1584,7 +1584,7 @@
     "id": 5251,
     "title": "Appointment Booking Form",
     "category": "General",
-    "description": "Consultation schedule preferences for Adelaide, Brisbane, and Perth.",
+    "description": "Consultation schedule preferences for Adelaide and Brisbane.",
     "path": "/appointment-booking-form",
     "slug": "appointment-booking-form",
     "fields": [],

@@ -14,7 +14,7 @@ cd Raiken_New_V1
 pnpm install --frozen-lockfile
 ```
 
-Use the included lockfile. The staging branch includes frontend, Next server routes, twelve SQL migrations, setup scripts and repeatable local browser tests. It excludes `.env.local`, `.diagnostics`, local accounts/databases, dependencies and build output. Keep further changes on a feature branch; keep main untouched until review.
+Use the included lockfile. The staging branch includes frontend, Next server routes, thirteen SQL migrations, setup scripts and repeatable local browser tests. It excludes `.env.local`, `.diagnostics`, local accounts/databases, dependencies and build output. Keep further changes on a feature branch; keep main untouched until review.
 
 ## 2. Create the Supabase project
 
@@ -35,7 +35,7 @@ supabase db push --linked
 supabase migration list
 ```
 
-Read and confirm the linked project before the push. Use the CLI's private password prompt. Apply the foundation plus all owner migrations in timestamp order; the final migration is `20261119000001_delete_unused_forms.sql`. The remote migration list must match all twelve SQL files. Do not paste fragments into SQL Editor, delete migrations, reset a populated project, or repair migration history just to suppress an error. Diagnose unexpected differences first. See [Supabase migration deployment](https://supabase.com/docs/guides/deployment/database-migrations).
+Read and confirm the linked project before the push. Use the CLI's private password prompt. Apply the foundation plus all owner migrations in timestamp order; the final migration is `20261130000000_client_content_updates.sql`. The remote migration list must match all thirteen SQL files. Do not paste fragments into SQL Editor, delete migrations, reset a populated project, or repair migration history just to suppress an error. Diagnose unexpected differences first. See [Supabase migration deployment](https://supabase.com/docs/guides/deployment/database-migrations).
 
 ## 4. Configure environment values privately
 
@@ -66,7 +66,7 @@ node --env-file=.env.local scripts/seed-workspace.mjs
 node --env-file=.env.local scripts/check-workspace-config.mjs
 ```
 
-Expected seed summary: **11 seeded intake registrations plus the combined conveyancing registration created by migrations, 6 editable content regions and two private buckets**. It does not create a real owner, staff or client submissions. It does not import the old website. It preserves existing registrations/content on repeat runs.
+Expected seed summary: **11 seeded intake registrations plus the combined conveyancing registration created by migrations, 8 editable content regions and two private buckets**. It does not create a real owner, staff or client submissions. It does not import the old website. It preserves existing registrations/content on repeat runs.
 
 Confirm `quarantine-uploads` and `verified-documents` remain **private**; do not add public read/write policies for client documents. A configuration-check PASS is a setup diagnostic, not a replacement for hosted acceptance tests. No scanner is installed: document downloads remain blocked for pending/unverified files. Do not manually mark real uploads clean. The test suite uses explicitly synthetic verification metadata only in its isolated local database. See [Storage access control](https://supabase.com/docs/guides/storage/security/access-control).
 
@@ -138,3 +138,10 @@ For the new submission category/form filters and read-only completed forms, see 
 ## Conveyancing integration addendum
 
 Follow [CONVEYANCING.md](CONVEYANCING.md) for the new database migration, private LiveSign/SMTP configuration and authenticated Supabase scheduler. Both integrations remain disabled until setup is complete. Clone/deployment instructions above apply to the updated code only after an explicitly approved push. No real verification submissions or outbound email were sent during implementation.
+
+
+## Client feedback — 30 November 2026
+
+The public site now lists Adelaide and Brisbane only. The new migration deactivates the closed office and clears its public address/contact data while keeping its branch ID and historical records. It publishes corrected team/contact/article revisions without rewriting immutable history. Apply migration `20261130000000_client_content_updates.sql`, then run the seed to initialise the two editable Information guides.
+
+Information is available at `/information`, `/information/taxation` and `/information/conveyancing`. News and monthly website-only newsletter editions are at `/blog`, with topic and month filters. Under Website content, create a News / monthly newsletter post, enter its category and optional edition month, then save privately or publish. Publishing uses the existing permission checks and immutable revision history. No subscriber signup, newsletter email delivery or automated monthly publishing has been added. The owner supplies and approves each edition’s content. Both original colour previews remain: Orange and Original blue / purple.

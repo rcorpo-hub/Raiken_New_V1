@@ -63,7 +63,7 @@ export default async function RecordPage({params}:{params:Promise<{module:string
   const [{data:draft,error},{data:history,error:historyError}]=await Promise.all([session.db.rpc('admin_draft',{kind:'content',target:id}),session.db.from('content_revisions').select('id,revision,created_at,blocks').eq('content_id',id).order('revision',{ascending:false}).limit(20)]);
   if(error||historyError||!draft)throw new Error('Content editor unavailable.');
   const current=(history||[]).find(item=>item.id===row.published_revision_id);
-  const genericDefinition={path:String(row.path),fields:{title:['Page title',String(row.title)] as const,summary:['Short introduction',''] as const,body:['Page content — separate paragraphs with a blank line',''] as const}};
+  const genericDefinition={path:String(row.path),fields:{title:['Page title',String(row.title)] as const,summary:['Short introduction',''] as const,body:['Page content — separate paragraphs with a blank line',''] as const,...(String(row.path).startsWith('/blog/')?{category:['News category','general'] as const,edition:['Monthly newsletter edition (optional)',''] as const}:{})}};
   return <>{heading(String(row.title),'Drafts remain private. Publishing updates the public website.')}<ContentEditor id={id} revision={Number(row.revision)} contentKey={contentKey} genericDefinition={genericDefinition} initial={draft.draft_blocks||current?.blocks||(contentKey?defaultContent(contentKey):{title:String(row.title),summary:'',body:''})} canPublish={session.access.permissions.includes('content.publish')} history={history||[]}/></>;
  }
  if(module==='forms'){

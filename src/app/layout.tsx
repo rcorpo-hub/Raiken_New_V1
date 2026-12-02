@@ -8,7 +8,7 @@ const display = DM_Serif_Display({ subsets: ['latin'], weight: '400', variable: 
 
 export const metadata: Metadata = {
   title: 'Raikan Corporation | Good advice. Less paperwork.',
-  description: 'Tax, business accounts and property matters, explained clearly. Meet Raikan Corporation in Adelaide, Brisbane and Perth.',
+  description: 'Tax, business accounts and property matters, explained clearly. Meet Raikan Corporation in Adelaide and Brisbane.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

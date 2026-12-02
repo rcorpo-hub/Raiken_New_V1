@@ -3,12 +3,14 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import ServiceFolders from '@/components/public/ServiceFolders';
+import HomeImageStory from '@/components/public/HomeImageStory';
 
 export default async function HomePage() {
   const content = await getSiteContent('home');
   const headlineWords=content.headline2.split(' ');
   const markedWord=headlineWords.pop();
   return (
+    <>
     <div className="paper-home home-split new-page">
       <section className="paper-hero">
         <Image src="/images/redesign/desk-edge.png" className="hero-desk" alt="" width={400} height={666} priority />
@@ -29,9 +31,11 @@ export default async function HomePage() {
         <Link href="/contact-us" className="button button-outline">
           Make an enquiry <ArrowUpRight size={26} aria-hidden="true" />
         </Link>
+        <Image src="/images/redesign/eucalyptus-sprig-v2.png" className="home-leaves" alt="" width={768} height={512} sizes="260px" />
       </section>
       <Image src="/images/redesign/pen-cup-v2.png" className="home-pen" alt="" width={512} height={768} sizes="140px" />
-      <Image src="/images/redesign/eucalyptus-sprig-v2.png" className="home-leaves" alt="" width={768} height={512} sizes="260px" />
     </div>
+    <HomeImageStory/>
+    </>
   );
 }

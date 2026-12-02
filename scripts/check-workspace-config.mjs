@@ -27,7 +27,7 @@ if(!failures.length){
  else{
   const catalog=JSON.parse(readFileSync(new URL('../src/lib/workspace/form-catalog.json',import.meta.url),'utf8'));
   if(!catalog.every(item=>forms.some(form=>form.slug===item.slug&&form.status==='published'&&form.current_version_id)))fail('The workspace seed is incomplete: one or more active intake definitions are missing.');
-  if(!['ADE','BNE','PER'].every(code=>offices.some(office=>office.code===code)))fail('One or more required active offices are missing.');
+  if(!['ADE','BNE'].every(code=>offices.some(office=>office.code===code)))fail('One or more required active offices are missing.');
   if(!grants.length)fail('Owner permission migrations are missing.');
  }
  if(bucketError)fail('Storage settings could not be verified with the server key.');

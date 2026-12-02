@@ -3,7 +3,8 @@ import PublishedArticle from '@/components/public/PublishedArticle';
 import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Calendar, ArrowLeft } from 'lucide-react';
+import ReadingArticle from '@/components/public/ReadingArticle';
+import {newsImageSubject} from '@/components/public/EditorialImage';
 
 interface PostData {
   title: string;
@@ -32,7 +33,7 @@ const POSTS: Record<string, PostData> = {
         </li>
         <li>
           <strong>Verification of Identity (VOI):</strong><br />
-          We must verify your identity personally before the settlement of property and finalize the execution of transfer documents. If you are unable to visit our Adelaide, Brisbane, or Perth offices, VOI can be executed at an authorized Australia Post location.
+          We must verify your identity personally before the settlement of property and finalize the execution of transfer documents. If you are unable to visit our Adelaide or Brisbane offices, VOI can be executed at an authorized Australia Post location.
         </li>
       </ul>
     `,
@@ -65,6 +66,8 @@ const POSTS: Record<string, PostData> = {
   },
 };
 
+export async function generateMetadata({params}:{params:Promise<{slug:string}>}) {const {slug}=await params;const managed=await getPublishedDocument('/blog/'+slug);const title=managed?.blocks.title||POSTS[slug]?.title;return title?{title:title+' | Raikan Corporation'}:{};}
+
 export default async function BlogPostPage({
   params,
 }: {
@@ -72,55 +75,15 @@ export default async function BlogPostPage({
 }) {
   const { slug } = await params;
   const managed=await getPublishedDocument('/blog/'+slug);
-  if(managed&&(!POSTS[slug]||managed.revision>1))return <PublishedArticle document={managed.blocks} blog/>;
+  if(managed&&(!POSTS[slug]||managed.revision>1))return <PublishedArticle path={'/blog/'+slug} document={{...managed.blocks,category:managed.blocks.category||(POSTS[slug]?'conveyancing':'general'),edition:managed.blocks.edition||(POSTS[slug]?new Date(POSTS[slug].date).toISOString().slice(0,7):'')}} blog/>;
   const post = POSTS[slug];
 
   if (!post) {
     notFound();
   }
 
-  return (
-    <div className="w-full font-sans bg-white py-16 sm:py-24">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Link
-          href="/blog"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#087caa] hover:underline mb-8"
-        >
-          <ArrowLeft className="w-4 h-4" /> Back to Blog
-        </Link>
-
-        <header className="mb-10">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#087caa] mb-3">
-            <Calendar className="w-4 h-4" />
-            <span>{post.date}</span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 leading-tight mb-4">
-            {post.title}
-          </h1>
-          <div className="w-16 h-1 bg-[#087caa]" />
-        </header>
-
-        <div
-          className="prose prose-slate max-w-none text-gray-800 leading-relaxed text-sm sm:text-base space-y-4"
-          dangerouslySetInnerHTML={{ __html: post.contentHtml }}
-        />
-
-        <div className="mt-12 pt-8 border-t border-gray-200">
-          <div className="bg-[#fafafa] border border-gray-200 rounded-xl p-6 text-center">
-            <h3 className="text-base font-bold text-gray-900 mb-2">Need Conveyancing Guidance?</h3>
-            <p className="text-xs text-gray-600 mb-4">
-              Our licensed conveyancers in Adelaide, Brisbane, and Perth review contracts and Form 1 documentation.
-            </p>
-            <Link
-              href="/nc"
-              className="inline-block px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white bg-[#087caa] hover:bg-[#065b7d] rounded transition-colors"
-            >
-              Start Conveyancing Intake
-            </Link>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+  return <ReadingArticle title={post.title} category="Conveyancing" edition={post.date} bodyText={post.contentHtml} imageSubject={newsImageSubject('conveyancing','/blog/'+slug)} blog>
+    <div dangerouslySetInnerHTML={{__html:post.contentHtml}}/>
+    <aside className="article-form-note"><h2>Ready to get started?</h2><p>Tell our team about your property matter through the combined conveyancing form.</p><Link href="/nc" className="button button-orange">Start conveyancing intake</Link></aside>
+  </ReadingArticle>;
 }
-

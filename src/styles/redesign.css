@@ -352,7 +352,7 @@ body.raikan-site { font-family:var(--font-dm-sans),Arial,sans-serif; color:var(-
   .home-split > .next-step .button { min-height: max(48px, calc(54 * var(--home-u))); padding: max(12px, calc(14 * var(--home-u))) max(18px, calc(22 * var(--home-u))); font-size: max(16px, calc(18 * var(--home-u))); gap: calc(24 * var(--home-u)); white-space: nowrap; }
 
   .home-split .home-pen { display: block; position: absolute; width: calc(138 * var(--home-u)); height: calc(180 * var(--home-u)); object-fit: contain; top: 0; right: calc(-1 * var(--page-gutter) - 35 * var(--home-u)); }
-  .home-split .home-leaves { display: block; position: absolute; width: calc(230 * var(--home-u)); height: auto; left: calc(-1 * var(--page-gutter) - 20 * var(--home-u)); bottom: 0; }
+  .home-split .home-leaves { display: block; position: static; width: calc(230 * var(--home-u)); height: auto; margin-left: calc(-1 * var(--page-gutter) - 20 * var(--home-u)); flex-shrink: 0; }
 }
 
 /* Keep the paper illustration separate from the texture on phones and tablets. */

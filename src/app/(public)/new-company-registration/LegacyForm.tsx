@@ -121,7 +121,6 @@ export default function NewCompanyRegistrationPage() {
                 >
                   <option value="ADE">Adelaide Office (Broadview SA)</option>
                   <option value="BNE">Brisbane Office (Pallara QLD)</option>
-                  <option value="PER">Perth Office (Morley WA)</option>
                 </select>
               </div>
 

@@ -1,0 +1,43 @@
+/* Selected light homepage treatments. Existing layout and brand accents stay in place. */
+.lightPanels {
+  --folder-surface:var(--paper-light);
+  --folder-outline:var(--orange);
+  --folder-wash:none;
+  --folder-shadow:0 3px 0 var(--orange),0 16px 24px -18px #44382b66;
+}
+:global(.public-site[data-colour-theme=blue]) .lightPanels {
+  --folder-surface:#fff;
+  --folder-outline:#d0e7ef;
+  --folder-wash:
+    radial-gradient(ellipse 30% 65% at 85% 58%,#b83bfa26,transparent 100%),
+    radial-gradient(ellipse 29% 64% at 73% 55%,#3d5cf01f,transparent 100%),
+    radial-gradient(ellipse 27% 58% at 65% 48%,#0085aa1f,transparent 100%);
+  --folder-shadow:0 2px 4px #0085aa12,0 16px 24px -18px #323d4a55;
+}
+:global(.public-site[data-colour-theme]) .lightPanels:global(.service-folders) :global(.folder-panel) {
+  background-color:var(--folder-surface);
+  background-image:var(--folder-wash);
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+  border:1px solid var(--folder-outline);
+  box-shadow:var(--folder-shadow);
+}
+:global(.public-site[data-colour-theme]) .lightPanels:global(.service-folders) :global(.folder-panel)::before {content:none;}
+.lightPanels:global(.service-folders) :global(.folder-copy) {color:var(--ink);}
+.lightPanels:global(.service-folders) :global(.small-rule) {background:var(--orange);}
+.lightPanels:global(.service-folders) :global(.folder-copy .button-paper) {color:var(--ink);border:1px solid var(--orange);}
+:global(.public-site[data-colour-theme=blue]) .lightPanels:global(.service-folders) :global(.folder-tab.is-selected) {
+  background:#e8f5fa;
+  color:var(--orange-dark);
+  border-color:var(--orange);
+  box-shadow:inset 0 2px 0 var(--orange);
+}
+@media(max-width:640px) {
+  :global(.public-site[data-colour-theme=blue]) .lightPanels {
+    --folder-wash:
+      radial-gradient(ellipse 60% 200px at 68% calc(100% - 150px),#b83bfa26,transparent 100%),
+      radial-gradient(ellipse 60% 210px at 48% calc(100% - 160px),#3d5cf01f,transparent 100%),
+      radial-gradient(ellipse 55% 200px at 28% calc(100% - 165px),#0085aa1f,transparent 100%);
+  }
+}

@@ -1,5 +1,6 @@
 'use client';
 
+import styles from '@/styles/inner-spacing.module.css';
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Search } from 'lucide-react';
@@ -37,7 +38,7 @@ export default function FormsDirectory({ forms, service }: { forms: FormDef[]; s
   const groups = selected ? FORM_GROUPS.filter(group => group.id === selected.group) : FORM_GROUPS;
 
   return (
-    <div className="new-page editorial-page">
+    <div className={`new-page editorial-page ${styles.forms}`}>
       <PaperPageIntro
         eyebrow={selected ? selected.label.toUpperCase() : 'EXISTING CLIENTS'}
         title={selected ? selected.title : <>A place for<br />your paperwork.</>}

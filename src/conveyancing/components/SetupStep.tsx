@@ -134,12 +134,12 @@ export const SetupStep: React.FC<SetupStepProps> = ({
                     </svg>
                     <span>Call (08) 8232 0000</span>
                   </a>
-                  <a href="mailto:admin@raikanconveyancing.com.au?subject=Company%20%2F%20Trust%20Structure%20Conveyancing" className="rk-btn-email">
+                  <a href="mailto:admin@rcorpo.com?subject=Company%20%2F%20Trust%20Structure%20Conveyancing" className="rk-btn-email">
                     <svg className="rk-btn-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <rect x="2" y="4" width="20" height="16" rx="2" />
                       <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                     </svg>
-                    <span>Email admin@raikanconveyancing.com.au</span>
+                    <span>Email admin@rcorpo.com</span>
                   </a>
                 </div>
               </div>

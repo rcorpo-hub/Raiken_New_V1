@@ -60,14 +60,14 @@ export default function AppointmentBookingPage() {
         <div className="text-center mb-10">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-100 text-[#087caa] text-xs font-semibold mb-3">
             <ShieldCheck className="w-3.5 h-3.5 text-[#087caa]" />
-            Official Raikan Form 5251 · Dedicated Consultation Scheduling
+            Official Raikan Form 5251 Â· Dedicated Consultation Scheduling
           </div>
           <h1 className="text-3xl sm:text-4xl font-heading font-normal text-[#2a2a2a] mb-2">
             Schedule an Advisory Consultation
           </h1>
           <div className="w-16 h-1 bg-[#087caa] mx-auto mb-4" />
           <p className="text-sm text-[#454545] max-w-xl mx-auto">
-            Book an appointment with our conveyancers, accountants, or business advisors in Adelaide, Brisbane, Perth, or via virtual teleconference.
+            Book an appointment with our conveyancers, accountants, or business advisors in Adelaide, Brisbane, or via virtual teleconference.
           </p>
         </div>
 
@@ -114,7 +114,6 @@ export default function AppointmentBookingPage() {
                 >
                   <option value="ADE">Adelaide Office (Broadview SA)</option>
                   <option value="BNE">Brisbane Office (Pallara QLD)</option>
-                  <option value="PER">Perth Office (Morley WA)</option>
                 </select>
               </div>
 

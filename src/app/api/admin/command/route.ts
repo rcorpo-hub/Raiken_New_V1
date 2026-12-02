@@ -7,13 +7,14 @@ import {contentDefinitions,cleanContent,type ContentKey} from '@/lib/workspace/c
 
 import {createPrivilegedClient} from '@/lib/supabase/privileged';
 import {submissionStatuses} from '@/lib/workspace/config';
+import {articleSchema} from '@/lib/workspace/articles';
 import {isRemovedForm} from '@/lib/workspace/form-availability';
 
 const id=z.uuid();const revision=z.number().int().nonnegative();
 const commandSchema=z.discriminatedUnion('action',[
  z.object({action:z.literal('review'),id,revision,status:z.enum(submissionStatuses),note:z.string().max(2000)}).strict(),
  z.object({action:z.literal('content'),id,revision,key:z.enum(Object.keys(contentDefinitions) as [ContentKey,...ContentKey[]]),document:z.unknown(),publish:z.boolean()}),
- z.object({action:z.literal('page'),id,revision,document:z.object({title:z.string().trim().min(1).max(160),summary:z.string().max(1500),body:z.string().trim().min(1).max(24000)}),publish:z.boolean()}),
+ z.object({action:z.literal('page'),id,revision,document:articleSchema,publish:z.boolean()}),
  z.object({action:z.literal('form'),id,revision,definition:managedFormSchema,publish:z.boolean()}),
  z.object({action:z.literal('appointment'),id,status:z.enum(['pending','contacted','closed']),note:z.string().max(2000)}),
  z.object({action:z.literal('customer'),id,revision,name:z.string().trim().min(1).max(200),status:z.enum(['active','inactive']),branch:id}),
@@ -39,7 +40,7 @@ export async function POST(request:Request){try{
    const {data:item}=await session.db.from('content_items').select('path').eq('id',value.id).maybeSingle();
    if(!item||!/^\/(pages|blog)\/[a-z][a-z0-9-]{0,79}$/.test(item.path))throw new HttpError(400,'This content page is not supported.');
    result=await session.db.rpc('admin_save_content',{target:value.id,expected_revision:value.revision,document:value.document,metadata:{title:value.document.title,description:value.document.summary},publish:value.publish});
-   if(!result.error&&value.publish){revalidatePath(item.path);revalidatePath('/blog');}
+   if(!result.error&&value.publish){revalidatePath(item.path);revalidatePath('/blog');revalidatePath('/information');}
  }else if(value.action==='form'){
    const {data:protectedForm}=await session.db.from('forms').select('slug').eq('id',value.id).maybeSingle();
    if(protectedForm&&isRemovedForm(protectedForm.slug))throw new HttpError(403,'This form has been removed.');

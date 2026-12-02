@@ -44,7 +44,7 @@ export function validateAnswers(definition: ManagedForm, input: Record<string, u
 }
 
 export const intakeSchema=z.object({
-  branch_code:z.enum(['ADE','BNE','PER']).default('ADE'),
+  branch_code:z.enum(['ADE','BNE']).default('ADE'),
   applicant:z.object({name:z.string().trim().max(200),email:z.union([z.email().max(254),z.literal('')]),phone:z.string().max(60).optional()}),
   answers:z.record(z.string().max(200),z.unknown()).refine(x=>Object.keys(x).length<=250,'Too many fields'),
   version_id:z.uuid().optional(),idempotency_key:z.string().regex(/^[a-zA-Z0-9-]{16,100}$/).optional(),

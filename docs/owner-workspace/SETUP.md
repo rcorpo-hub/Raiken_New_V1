@@ -43,7 +43,7 @@ supabase db push --linked --dry-run
 supabase db push --linked
 ```
 
-Apply the original foundation migration followed by all dated owner migrations in repository order, through `20261119000001_delete_unused_forms.sql`. No manual SQL edits or schema reset are needed.
+Apply the original foundation migration followed by all dated owner migrations in repository order, through `20261130000000_client_content_updates.sql`. No manual SQL edits or schema reset are needed.
 
 4. Fill the deployment environment with that project's URL, anon key and server-only service-role key, plus a new encryption key and the exact canonical HTTPS application URL. Set `NEXT_PUBLIC_SITE_URL` to the intended public domain. Do not carry `LOCAL_WORKSPACE_TEST=true` into the hosted environment. Never upload the local fixture file or local database.
 5. In Supabase Auth, keep the **email/password provider enabled** and disable **public user signups** globally. Enable authenticator/TOTP enrollment and verification. Set a strong minimum password length (local configuration uses 12). Add only the intended `/auth/confirm` redirect URLs, including localhost only while explicitly needed for development. Local `config.toml` does not configure the hosted project's Auth settings automatically.
@@ -91,3 +91,8 @@ This local build is not a production launch approval. Connect hosted Auth/storag
 Run npm run preview:local from the project folder and keep that terminal open while testing. This starts Docker Desktop in the background when needed, starts only the existing local project's core containers, waits for database/authentication/form readiness, and then starts Next.js with automatic code updates at http://localhost:3000. It does not reset the database or send LiveSign requests or email. npm run preview:local -- --production uses an existing production build instead.
 
 Running npm run dev alone starts Next.js without starting Supabase. If Docker is closed, the website can render its shell but cannot load or save form drafts. Reopen the local preview launcher and press Try again in the form once it reports Supabase is ready. Keep Docker Desktop open during local testing. Hosted Supabase will be independent of the laptop's Docker service after the separate hosted setup is completed.
+
+
+## Information and monthly website updates
+
+After the latest client-content migration, run the seed for the two new editable guide regions. The site lists Adelaide and Brisbane; closed-office historical records remain intact. Edit the guides under Website content. To publish an update, create a post, choose Taxation or Conveyancing and optionally select a monthly newsletter edition. Save draft keeps it private; Publish makes it appear in `/blog` and its topic/month filters. These are website posts only; no emails or recurring automation are enabled. The two presentation colour choices remain available as Orange and Original blue / purple.

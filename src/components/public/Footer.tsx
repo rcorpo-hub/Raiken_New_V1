@@ -17,7 +17,8 @@ const footerGroups = [
     links: [
       { label: 'Home', href: '/' },
       { label: 'Our people', href: '/team' },
-      { label: 'Insights', href: '/blog' },
+      { label: 'Information', href: '/information' },
+      { label: 'News & monthly updates', href: '/blog' },
       { label: 'Contact us', href: '/contact-us' },
       { label: 'Book an appointment', href: '/appointment' },
     ],

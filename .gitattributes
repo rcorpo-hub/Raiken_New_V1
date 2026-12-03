@@ -1,0 +1,3 @@
+# The generated setup bundle preserves historical SQL and its recorded statements verbatim.
+# Permit inherited trailing spaces in this file only; keep all other whitespace checks.
+supabase/setup/hosted-first-run.sql whitespace=-blank-at-eol

@@ -15,7 +15,14 @@ if(anon.startsWith('sb_secret_')||browserRole==='service_role'||(anon&&anon===se
 if(!anon)fail('NEXT_PUBLIC_SUPABASE_ANON_KEY is missing.');
 if(!secret)fail('The server-only Supabase service key is missing.');
 if(!/^[a-f\d]{64}$/i.test(key)||/^0+$/.test(key))fail('ENCRYPTION_MASTER_KEY must be a nonzero random 32-byte hex key.');
-for(const name of ['NEXT_PUBLIC_APP_URL','NEXT_PUBLIC_SITE_URL'])try{const value=new URL(process.env[name]||'');if(!local&&value.protocol!=='https:')fail(name+' must use HTTPS for hosted setup.');if(name==='NEXT_PUBLIC_APP_URL'&&(value.pathname!=='/'||value.search||value.hash))fail(name+' must be an origin without a path, query or fragment.');}catch{fail(name+' is missing or invalid.');}
+for(const name of ['NEXT_PUBLIC_APP_URL','NEXT_PUBLIC_SITE_URL'])try{
+ const value=new URL(process.env[name]||'');
+ const loopback=['localhost','127.0.0.1','[::1]'].includes(value.hostname);
+ const localPreview=name==='NEXT_PUBLIC_APP_URL'&&loopback&&value.protocol==='http:'&&process.env.VERCEL!=='1';
+ if(name==='NEXT_PUBLIC_APP_URL'&&loopback&&process.env.VERCEL==='1')fail(name+' must use the deployed website origin on Vercel, not a loopback address.');
+ if(!local&&!localPreview&&value.protocol!=='https:')fail(name+' must use HTTPS for hosted setup.');
+ if(name==='NEXT_PUBLIC_APP_URL'&&(value.pathname!=='/'||value.search||value.hash))fail(name+' must be an origin without a path, query or fragment.');
+}catch{fail(name+' is missing or invalid.');}
 if(!local&&process.env.LOCAL_WORKSPACE_TEST==='true')fail('LOCAL_WORKSPACE_TEST must not be enabled for hosted projects.');
 if(!failures.length){
  const db=createClient(url,secret,{auth:{persistSession:false,autoRefreshToken:false}});

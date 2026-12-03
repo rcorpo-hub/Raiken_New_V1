@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "test:answers": "node tests/submission-answers.cjs"
+    "test:answers": "node tests/submission-answers.cjs",
+    "test:form-steps": "node tests/form-steps.cjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

@@ -27,8 +27,6 @@
   --rk-accent: #00a7d8;
   --rk-control: #008db5;             /* radio dots and ticks, as on the start page */
   --rk-focus: #338df4;
-  --rk-progress: #08b8e9;
-  --rk-track: #e3e8ed;
   --rk-error: #b42318;
   --rk-error-text: #a62118;
   --rk-error-bg: #fff6f4;
@@ -124,12 +122,6 @@ html[data-embedded] body, html[data-embedded] .rk-app { min-height: 0; }
 }
 
 /* ─── Progress: step count and matter summary on one line, bar below ─────── */
-.rk-progress { margin: 0 0 14px; }
-.rk-progress-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; margin-bottom: 4px; }
-.rk-track { height: 8px; background: var(--rk-track); border-radius: 999px; overflow: hidden; }
-.rk-fill { height: 100%; background: var(--rk-progress); border-radius: inherit; transition: width 0.2s ease; }
-.rk-progress p { font-size: 14px; margin: 0; color: var(--rk-text-body); }
-.rk-progress strong { color: #17243b; }
 
 /* ─── Screen ─────────────────────────────────────────────────────────────── */
 .rk-screen { animation: rk-enter 200ms ease-out; }
@@ -331,8 +323,6 @@ input.rk-input[type='date'] { cursor: pointer; }
 .rk-file-name { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rk-file-status { font-size: 13px; color: var(--rk-muted); }
 .rk-file-ok { color: var(--rk-success); }
-.rk-progress-mini { display: block; height: 5px; border-radius: 99px; background: var(--rk-track); overflow: hidden; }
-.rk-progress-mini-fill { display: block; height: 100%; background: var(--rk-progress); }
 
 /* ─── Notices and banners ────────────────────────────────────────────────── */
 .rk-error-summary {
@@ -1045,8 +1035,6 @@ input.rk-input[type='date'] { cursor: pointer; }
   .rk-menu-button { min-height: 34px; padding: 4px 13px; font-size: 13px; }
 
   .rk-form-page { padding: 8px 16px 0; }
-  .rk-progress-row { flex-wrap: wrap; gap: 2px 12px; }
-  .rk-progress-row > p { flex: none; }
   .rk-matter-summary { flex-wrap: wrap; gap: 2px 8px; }
   .rk-matter-summary button { flex: none; white-space: nowrap; }
   .rk-summary-divider { margin: 0 3px; }
@@ -1086,7 +1074,6 @@ input.rk-input[type='date'] { cursor: pointer; }
 /* Short windows (small laptops, phones with browser bars): tighter spacing so nothing scrolls */
 @media (max-height: 760px) {
   .rk-form-page { padding-top: 6px; }
-  .rk-progress { margin: 2px 0 10px; }
   .rk-screen-head { margin-bottom: 12px; }
   .rk-screen-head h1, .rk-setup-question h1 { font-size: 23px; }
   .rk-fields { gap: 12px; }
@@ -1109,9 +1096,6 @@ input.rk-input[type='date'] { cursor: pointer; }
   .rk-site-top { height: 44px; }
   .rk-brand-logo { height: 28px; }
   .rk-menu-button { min-height: 30px; padding: 3px 12px; }
-  .rk-progress { margin-bottom: 8px; }
-  .rk-progress-row { min-height: 26px; margin-bottom: 3px; }
-  .rk-progress p, .rk-matter-summary, .rk-matter-summary button { font-size: 12.5px; }
   .rk-matter-summary button { min-height: 26px; }
   /* "Purchaser 2 of 2" shares the heading's line */
   .rk-screen-head { margin-bottom: 8px; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
@@ -1155,21 +1139,23 @@ input.rk-input[type='date'] { cursor: pointer; }
 }
 
 @media print {
-  .rk-site-header, .rk-actions, .rk-button-row, .rk-progress, .rk-form-meta, .rk-skip-link { display: none !important; }
+  .rk-site-header, .rk-actions, .rk-button-row, .rk-matter-header, .rk-form-meta, .rk-skip-link { display:none !important; }
 }
 
-.rk-app { --rk-font: var(--font-dm-sans), Arial, sans-serif; --rk-text:#191914; --rk-text-strong:#191914; --rk-text-body:#393b32; --rk-muted:#696b60; --rk-muted-2:#696b60; --rk-page:#f4f1e9; --rk-surface:#fffdf8; --rk-line:#dedbd1; --rk-field-border:#9a998d; --rk-field-hover:#525747; --rk-placeholder:#77786c; --rk-heading:#bc3214; --rk-cyan:#bf3518; --rk-cyan-hover:#a42c13; --rk-link:#a82e16; --rk-choice-border:#bf3518; --rk-choice-bg:#fff1e8; --rk-accent:#bf3518; --rk-control:#bf3518; --rk-focus:#78579a; --rk-progress:#d63915; --rk-track:#e5e1d6; --rk-gradient:linear-gradient(100deg,#ee431b,#bf3518); background:var(--rk-page); padding:clamp(18px,3vw,48px); border-top:1px solid var(--rk-line); }
+.rk-app { --rk-font:var(--font-dm-sans),Arial,sans-serif; --rk-page:#fafcff; --rk-surface:#fff; --rk-heading:#006c8e; --rk-cyan:#007e9f; --rk-cyan-hover:#006580; --rk-link:#006c8e; --rk-choice-border:#0085aa; --rk-choice-bg:#edf8ff; --rk-accent:#0085aa; --rk-control:#0085aa; --rk-gradient:var(--brand-gradient); background:var(--rk-page); padding:clamp(18px,3vw,48px); border-top:1px solid var(--rk-line); }
 .rk-app .rk-form-page { width:100%; max-width:960px; margin:0 auto; }
 .rk-app h1,.rk-app h2,.rk-app h3 { font-family:var(--font-display),Georgia,serif; letter-spacing:-.025em; }
 .rk-app h1 { font-size:clamp(30px,4vw,48px); line-height:1.1; }
-.rk-app .rk-choice-card,.rk-app input,.rk-app select,.rk-app textarea { background-color:#fffdf8; }
+.rk-app .rk-choice-card,.rk-app input,.rk-app select,.rk-app textarea { background-color:#fff; }
 @media print { .site-header,.site-footer,.rk-button-row { display:none!important; } .rk-app { padding:0; } }
 
 .conveyancing-back { max-width:1040px; margin:auto; padding:22px 24px; }
-.rk-app .rk-form-page { padding:clamp(22px,3vw,40px); background:var(--rk-surface); border:1px solid var(--rk-line); border-top:3px solid #e8421d; border-radius:12px; box-shadow:0 12px 35px #3025160d; }
-.rk-app .rk-structure-card.rk-selected,.rk-app .rk-role-option.rk-selected,.rk-app .rk-people-option.rk-selected { border-color:var(--rk-control); background:#fff2e9; box-shadow:none; }
-.rk-app .rk-structure-card:hover,.rk-app .rk-role-option:hover { border-color:var(--rk-control); background:#fff8ef; }
+.rk-app .rk-form-page { padding:clamp(22px,3vw,40px); background:var(--rk-surface); border:1px solid var(--rk-line); border-top:3px solid #0085aa; border-radius:12px; box-shadow:0 12px 35px #3025160d; }
+.rk-app .rk-structure-card.rk-selected,.rk-app .rk-role-option.rk-selected,.rk-app .rk-people-option.rk-selected { border-color:var(--rk-control); background:#edf8ff; box-shadow:none; }
+.rk-app .rk-structure-card:hover,.rk-app .rk-role-option:hover { border-color:var(--rk-control); background:#f3faff; }
 .rk-app .rk-people-stepper button { color:var(--rk-link); }
 @media(max-width:480px) { .rk-app { padding:16px 12px 30px; } .rk-app .rk-form-page { padding:22px 16px; } }
 
-.rk-app .rk-primary { box-shadow:0 4px 12px #bf351829; }
+.rk-app .rk-primary { box-shadow:0 4px 12px #006c8e29; }
+
+.rk-matter-header { display:flex; justify-content:flex-end; margin-bottom:14px; }

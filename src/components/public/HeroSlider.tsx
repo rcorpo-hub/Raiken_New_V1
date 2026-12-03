@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, ChevronRightCircle } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ChevronRightCircle, CalendarDays } from 'lucide-react';
 
 interface SlideData {
   id: number;
@@ -26,7 +26,7 @@ const SLIDES: SlideData[] = [
     subtitle: 'Welcome To',
     title: 'Raikan Corporation',
     titleColor: '#000000',
-    illustration: '/images/images.png',
+    illustration: '/images/redesign/paper-stack-blue.png',
     hasScheduleBtn: true,
   },
   {
@@ -62,7 +62,7 @@ const SLIDES: SlideData[] = [
     bg: '/images/TAX-BG-4.jpg',
     type: 'text-right',
     title: 'Free Accounting Software',
-    titleColor: '#ea2a2a',
+    titleColor: '#006c8e',
     description:
       'We provide free cloud-based accounting software for our small medium business clients for basic needs. Software can be accessed through anywhere on desktop, laptop, tablet or even a phone allowing you to use from anywhere and any device.',
     hasScheduleBtn: true,
@@ -174,28 +174,21 @@ export default function HeroSlider() {
                       }`}
                       style={{ animationDelay: '650ms' }}
                     >
-                      {/* Orange Book Appointment Button */}
+                      {/* Primary Book Appointment Button */}
                       <Link
                         href="/appointment"
                         className="inline-block hover:opacity-95 transition-transform hover:scale-105 active:scale-95 shadow-md rounded"
                       >
-                        <Image
-                          src="/images/schedule-appointment-button.png"
-                          alt="Click here to Book Appointment"
-                          width={190}
-                          height={70}
-                          className="h-11 sm:h-13 w-auto object-contain"
-                          priority
-                        />
+                        <span className="button button-primary"><CalendarDays size={18} aria-hidden="true"/>Book an appointment</span>
                       </Link>
 
-                      {/* Orange Contact Us Pill Button */}
+                      {/* Primary Contact Us Pill Button */}
                       <Link
                         href="/#contact"
-                        className="inline-flex items-center gap-2 px-5 sm:px-6 h-11 sm:h-13 bg-[#f37021] hover:bg-[#e05f12] text-white text-xs sm:text-sm font-bold uppercase tracking-wider rounded-md sm:rounded-lg shadow-md transition-all hover:scale-105 active:scale-95"
+                        className="inline-flex items-center gap-2 px-5 sm:px-6 h-11 sm:h-13 bg-[#0085aa] hover:bg-[#006c8e] text-white text-xs sm:text-sm font-bold uppercase tracking-wider rounded-md sm:rounded-lg shadow-md transition-all hover:scale-105 active:scale-95"
                       >
                         <span>Contact Us</span>
-                        <ChevronRightCircle className="w-4 h-4 sm:w-5 sm:h-5 fill-white text-[#f37021]" />
+                        <ChevronRightCircle className="w-4 h-4 sm:w-5 sm:h-5 fill-white text-[#0085aa]" />
                       </Link>
                     </div>
                   </div>
@@ -257,13 +250,7 @@ export default function HeroSlider() {
                       isActive ? 'scale-100 opacity-100' : 'scale-90 opacity-0'
                     }`}
                   >
-                    <Image
-                      src="/images/schedule-appointment-button.png"
-                      alt="Click here to Book Appointment"
-                      width={190}
-                      height={70}
-                      className="h-11 sm:h-13 w-auto object-contain"
-                    />
+                    <span className="button button-primary"><CalendarDays size={18} aria-hidden="true"/>Book an appointment</span>
                   </Link>
                 </div>
               )}
@@ -291,13 +278,7 @@ export default function HeroSlider() {
                       isActive ? 'scale-100 opacity-100' : 'scale-90 opacity-0'
                     }`}
                   >
-                    <Image
-                      src="/images/schedule-appointment-button.png"
-                      alt="Click here to Book Appointment"
-                      width={190}
-                      height={70}
-                      className="h-11 sm:h-13 w-auto object-contain"
-                    />
+                    <span className="button button-primary"><CalendarDays size={18} aria-hidden="true"/>Book an appointment</span>
                   </Link>
                 </div>
               )}
@@ -307,7 +288,7 @@ export default function HeroSlider() {
                 <div className="w-full flex justify-end">
                   <div className="max-w-2xl text-right">
                     <h2 
-                      className={`text-3xl sm:text-5xl md:text-6xl font-heading font-bold text-[#ea2a2a] mb-3 sm:mb-4 transition-all duration-700 delay-100 ${
+                      className={`text-3xl sm:text-5xl md:text-6xl font-heading font-bold text-[#006c8e] mb-3 sm:mb-4 transition-all duration-700 delay-100 ${
                         isActive ? 'translate-y-0 opacity-100' : '-translate-y-6 opacity-0'
                       }`}
                     >
@@ -327,13 +308,7 @@ export default function HeroSlider() {
                           isActive ? 'scale-100 opacity-100' : 'scale-90 opacity-0'
                         }`}
                       >
-                        <Image
-                          src="/images/schedule-appointment-button.png"
-                          alt="Click here to Book Appointment"
-                          width={190}
-                          height={70}
-                          className="h-11 sm:h-13 w-auto object-contain"
-                        />
+                        <span className="button button-primary"><CalendarDays size={18} aria-hidden="true"/>Book an appointment</span>
                       </Link>
                     </div>
                   </div>

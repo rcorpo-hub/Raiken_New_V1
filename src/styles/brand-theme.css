@@ -1,0 +1,45 @@
+/* Client-approved blue / purple brand. The public layout renders this theme on the server. */
+.public-site {
+  --paper: #fafcff;
+  --paper-light: #fff;
+  --brand-accent: #0085aa;
+  --brand-accent-dark: #006c8e;
+  --lilac: #d9c7f3;
+  --line: #bac8d4;
+  --navigation-wash: linear-gradient(110deg, #eef8fc, #f5f7ff 55%, #faf2ff);
+  --brand-gradient: linear-gradient(110deg, #007e9f, #3d5cf0 55%, #b83bfa);
+  background: var(--paper);
+}
+body.raikan-site:has(.public-site) { background: #fafcff; }
+.public-site .button-primary {
+  background: var(--brand-gradient); border-color: transparent;
+}
+.public-site .button-primary:hover { background: linear-gradient(110deg, #006983, #354cce 55%, #9623d0); }
+.public-site .site-header .button-primary,
+.public-site .site-header .button-primary:hover {
+  background:#fff;
+  color:var(--ink);
+  border-color:var(--brand-accent);
+}
+.public-site .folder-tab.is-selected { background: linear-gradient(110deg, #0088af, #0075b4); border-color: #0085aa; }
+.public-site .folder-tab:not(.is-selected):hover { background: #eaf4fc; }
+.public-site .footer-expanded { background: #eef3f7; border-color: #d3dee7; }
+.public-site :is(.footer-bottom-bar, .footer-brand-description) { color: #465565; border-color: #d3dee7; }
+.public-site .forms-category > h2 { background: var(--brand-gradient); }
+.public-site .forms-service-navigation a[aria-current=page] { background: var(--brand-gradient); border-color: #0085aa; }
+.public-site :is(.forms-category, .form-search-field, .enquiry-paper, .team-lead, .paper-page-intro, .forms-tools, .office-block, .mobile-navigation, .form-subgroup) { border-color: #cbd6e0; }
+.public-site .team-lead { background: #edf3fa; }
+.public-site :is(.form-links small, .forms-result-count, .team-list p, .form-subgroup > p) { color: #526070; }
+.public-site .site-main > :not(.new-page) :is([class*="bg-cyan"], [class*="bg-blue"], [class*="bg-slate-50"], [class*="bg-[#eaf9fd]"], [class*="bg-[#fafafa]"]) { background-color: #eaf3fb !important; }
+.public-site .site-main > :not(.new-page) :is([class*="bg-[#087caa]"], [class*="bg-[#2d8dd6]"], [class*="from-[#01cffc]"], [class*="from-[#087caa]"], [class*="bg-linear"]) { background: var(--brand-gradient) !important; }
+.public-site .site-main > :not(.new-page) h1 { background-image: none; text-decoration: underline; text-decoration-color: #0085aa; text-decoration-thickness: 4px; text-underline-offset: 14px; }
+.public-site .rk-app {
+  --rk-page: #fafcff; --rk-surface: #fff; --rk-heading: #006c8e; --rk-cyan: #007e9f; --rk-cyan-hover: #006580;
+  --rk-link: #006c8e; --rk-choice-border: #0085aa; --rk-choice-bg: #edf8ff; --rk-accent: #0085aa; --rk-control: #0085aa;
+  --rk-gradient: var(--brand-gradient); --rk-line: #d2dce7;
+}
+.public-site .rk-app :is(.rk-choice-card, input, select, textarea) { background-color: #fff; }
+.public-site .rk-app .rk-form-page { border-top-color: #0085aa; }
+.public-site .rk-app :is(.rk-structure-card, .rk-role-option, .rk-people-option).rk-selected { background: #edf8ff; }
+.public-site .rk-app :is(.rk-structure-card, .rk-role-option):hover { background: #f3faff; }
+.public-site .rk-app .rk-primary { box-shadow: 0 4px 12px #0085aa29; }

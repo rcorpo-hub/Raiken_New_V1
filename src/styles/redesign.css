@@ -1,5 +1,5 @@
 /* Raikan's paper-desk design. Frontend only; form contracts remain unchanged. */
-:root { --paper:#f3efe7; --paper-light:#fbf8f1; --ink:#161613; --orange:#e8421d; --orange-dark:#bf3214; --lilac:#d8c8e5; --line:#aaa59b; --font-maven:var(--font-display),Georgia,serif; --font-ptsans:var(--font-dm-sans),Arial,sans-serif; --font-worksans:var(--font-dm-sans),Arial,sans-serif; }
+:root { --paper:#fafcff; --paper-light:#fff; --ink:#161613; --brand-accent:#0085aa; --brand-accent-dark:#006c8e; --lilac:#d9c7f3; --line:#bac8d4; --brand-gradient:linear-gradient(110deg,#007e9f,#3d5cf0 55%,#b83bfa); --font-maven:var(--font-display),Georgia,serif; --font-ptsans:var(--font-dm-sans),Arial,sans-serif; --font-worksans:var(--font-dm-sans),Arial,sans-serif; }
 html { scroll-behavior:smooth; scroll-padding-top:30px; }
 body.raikan-site { font-family:var(--font-dm-sans),Arial,sans-serif; color:var(--ink); background:var(--paper); margin:0; line-height:1.5; }
 .raikan-site * { box-sizing:border-box; }
@@ -16,16 +16,16 @@ body.raikan-site { font-family:var(--font-dm-sans),Arial,sans-serif; color:var(-
 .wordmark img { width:100%; height:76px; object-fit:contain; }
 .desktop-navigation { display:flex; align-items:center; gap:45px; margin-left:45px; }
 .desktop-navigation a { font-size:16px; white-space:nowrap; }
-.desktop-navigation a:hover,.desktop-navigation [aria-current=page] { text-decoration:underline; text-decoration-color:var(--orange); text-decoration-thickness:2px; }
+.desktop-navigation a:hover,.desktop-navigation [aria-current=page] { text-decoration:underline; text-decoration-color:var(--brand-accent); text-decoration-thickness:2px; }
 .header-actions { display:flex; margin-left:auto; align-items:center; gap:28px; white-space:nowrap; }
 .client-link { font-size:15px; border-bottom:3px solid var(--lilac); padding:5px 0; }
-.client-link:hover { border-color:var(--orange); }
+.client-link:hover { border-color:var(--brand-accent); }
 .nav-divider { height:28px; width:1px; background:var(--ink); }
 .button { display:inline-flex; align-items:center; justify-content:center; gap:18px; border-radius:5px; min-height:58px; padding:16px 24px; font-family:var(--font-dm-sans),Arial,sans-serif; font-weight:600; font-size:16px; line-height:1.3; text-decoration:none; transition:background .18s,transform .18s; }
 .button:hover { transform:translateY(-2px); }
-.button-orange { background:var(--orange); color:#fff; border:1px solid var(--orange); }
-.button-orange:hover { background:var(--orange-dark); }
-.button-paper { background:var(--paper-light); color:var(--ink); border:1px solid #fff8; box-shadow:0 2px 8px #57230d12; }
+.button-primary { background:var(--brand-accent); color:#fff; border:1px solid var(--brand-accent); }
+.button-primary:hover { background:var(--brand-accent-dark); }
+.button-paper { background:var(--paper-light); color:var(--ink); border:1px solid #fff8; box-shadow:0 2px 8px #006c8e12; }
 .button-paper:hover { background:white; }
 .button-outline { border:1.5px solid var(--ink); color:var(--ink); min-height:100px; font-size:24px; gap:30px; padding:24px 40px; }
 .button-outline:hover { background:var(--ink); color:var(--paper); }
@@ -44,8 +44,8 @@ body.raikan-site { font-family:var(--font-dm-sans),Arial,sans-serif; color:var(-
 .folder-tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:0 30px; align-items:end; }
 .folder-tab { border:1px solid #a9a295; border-bottom:0; border-radius:22px 22px 0 0; background:var(--paper-light); position:relative; min-height:87px; padding:20px 20px 27px; font-family:var(--font-display),Georgia,serif!important; font-size:30px!important; letter-spacing:-.04em; cursor:pointer; transition:background .2s,color .2s; }
 .folder-tab:hover { background:#e9e0d1; }
-.folder-tab.is-selected { color:var(--paper-light); background:var(--orange); border-color:var(--orange); min-height:97px; }
-.folder-panel { position:relative; min-height:705px; border-radius:12px; overflow:hidden; background:var(--orange); box-shadow:0 27px 29px -15px #392f2659; }
+.folder-tab.is-selected { color:var(--paper-light); background:var(--brand-accent); border-color:var(--brand-accent); min-height:97px; }
+.folder-panel { position:relative; min-height:705px; border-radius:12px; overflow:hidden; background:var(--brand-accent); box-shadow:0 27px 29px -15px #392f2659; }
 .folder-art { object-fit:cover; }
 .folder-copy { position:relative; z-index:2; width:53%; padding:88px 40px 66px 72px; color:var(--paper-light); animation:paper-reveal .3s ease; }
 .folder-copy h2 { margin:0; font-size:clamp(48px,6.6vw,78px); line-height:1.04; max-width:490px; letter-spacing:-.045em; }
@@ -55,7 +55,7 @@ body.raikan-site { font-family:var(--font-dm-sans),Arial,sans-serif; color:var(-
 .next-step { margin:0 22px; border-top:1px solid var(--line); padding:47px 0 62px; display:flex; gap:32px; justify-content:space-between; align-items:center; }
 .next-step h2 { font-size:clamp(45px,6.65vw,81px); line-height:1.05; margin:0 0 18px; }
 .next-step p { margin:0; font-size:23px; line-height:1.35; }
-.site-footer { max-width:1244px; margin:0 auto; width:100%; position:relative; background-image:url('/images/redesign/footer-desk.png'); background-size:100% auto; background-position:center bottom; background-repeat:no-repeat; min-height:285px; padding:0 44px; }
+.site-footer { max-width:1244px; margin:0 auto; width:100%; position:relative; background-color:var(--paper); background-size:100% auto; background-position:center bottom; background-repeat:no-repeat; min-height:285px; padding:0 44px; }
 .footer-top { border-top:1px solid var(--line); padding:34px 0; display:flex; justify-content:space-between; align-items:center; gap:30px; }
 .footer-top .wordmark { width:145px; }
 .footer-top .wordmark img { height:65px; }
@@ -99,7 +99,7 @@ body.raikan-site { font-family:var(--font-dm-sans),Arial,sans-serif; color:var(-
 .forms-category h2 { font-size:44px; margin:0 0 20px; }
 .form-links { display:grid; grid-template-columns:1fr 1fr; gap:0 32px; }
 .form-links a { display:flex; padding:22px 0; border-top:1px solid #c7beb0; gap:20px; justify-content:space-between; align-items:center; }
-.form-links a:hover { color:var(--orange-dark); }
+.form-links a:hover { color:var(--brand-accent-dark); }
 .form-links strong { display:block; font-size:18px; font-weight:500; }
 .form-links small { display:block; font-size:14px; color:#625c51; line-height:1.5; margin-top:6px; }
 .empty-results { font-size:20px; padding:30px 0; }
@@ -108,15 +108,15 @@ body.raikan-site { font-family:var(--font-dm-sans),Arial,sans-serif; color:var(-
 .site-main > :not(.new-page) :is(h1,h2,h3,.font-heading) { font-family:var(--font-display),Georgia,serif; letter-spacing:-.025em; font-weight:400; }
 .site-main > :not(.new-page) h1 { font-size:clamp(42px,5.5vw,72px); line-height:1.1; }
 .site-main > :not(.new-page) :is([class*="bg-cyan"],[class*="bg-blue"],[class*="bg-slate-50"],[class*="bg-[#eaf9fd]"],[class*="bg-[#fafafa]"]) { background-color:#e9e0d1!important; }
-.site-main > :not(.new-page) :is([class*="bg-[#087caa]"],[class*="bg-[#2d8dd6]"],[class*="from-[#01cffc]"],[class*="from-[#087caa]"],[class*="bg-linear"]) { background:var(--orange)!important; }
-.site-main > :not(.new-page) :is([class*="text-[#087caa]"],[class*="text-cyan"],[class*="text-blue"],[class*="text-[#10cffc]"]) { color:var(--orange-dark)!important; }
+.site-main > :not(.new-page) :is([class*="bg-[#087caa]"],[class*="bg-[#2d8dd6]"],[class*="from-[#01cffc]"],[class*="from-[#087caa]"],[class*="bg-linear"]) { background:var(--brand-accent)!important; }
+.site-main > :not(.new-page) :is([class*="text-[#087caa]"],[class*="text-cyan"],[class*="text-blue"],[class*="text-[#10cffc]"]) { color:var(--brand-accent-dark)!important; }
 .site-main > :not(.new-page) :is([class*="bg-white"],[class*="bg-gray-50"]) { background-color:var(--paper-light)!important; }
 .site-main > :not(.new-page) :is([class*="border-cyan"],[class*="border-blue"],[class*="border-gray-200"]) { border-color:#d3c9b9!important; }
 .site-main > :not(.new-page) [class*="rounded-xl"] { border-radius:7px; }
 .site-main :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select) { color:var(--ink); background:var(--paper-light); border-color:#bdb4a6; border-radius:4px; font-family:var(--font-dm-sans),Arial,sans-serif; }
 .site-main :is(input,textarea,select):focus { outline:2px solid #754496; outline-offset:2px; border-color:#754496; }
-.enquiry-paper button[type=submit] { background:var(--orange)!important; text-transform:none; font-size:16px; padding:16px 30px; }
-.enquiry-paper [class*="text-[#087caa]"] { color:var(--orange-dark); }
+.enquiry-paper button[type=submit] { background:var(--brand-accent)!important; text-transform:none; font-size:16px; padding:16px 30px; }
+.enquiry-paper [class*="text-[#087caa]"] { color:var(--brand-accent-dark); }
 .enquiry-paper input,.enquiry-paper textarea { padding:15px 16px; }
 @keyframes paper-reveal { from { opacity:.4; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
 @media(min-width:1400px) { .hero-desk { right:-125px; } }
@@ -245,7 +245,7 @@ body.raikan-site { font-family:var(--font-dm-sans),Arial,sans-serif; color:var(-
   .folder-tabs { padding-inline: clamp(12px, 2vw, 40px); gap: 10px; }
   .folder-tab { min-height: clamp(46px, 5.5svh, 72px); padding: 10px 16px 12px; font-size: clamp(21px, 2.8svh, 32px) !important; border-radius: 14px 14px 0 0; }
   .folder-tab.is-selected { min-height: clamp(50px, 6svh, 78px); }
-  .folder-panel { height: clamp(330px, 54svh, 680px); min-height: 0; background-image: url('/images/redesign/folder-panel.png'); background-position: left center; background-size: 220% auto; }
+  .folder-panel { height: clamp(330px, 54svh, 680px); min-height: 0; background-image: none; background-position: left center; background-size: 220% auto; }
   .folder-art { display: none; }
   .folder-documents { display: block; position: absolute; right: 4%; top: 4%; width: 41%; height: 92%; object-fit: contain; object-position: center; }
   .folder-copy { width: 56%; height: 100%; padding: clamp(20px, 3svh, 40px) clamp(28px, 3vw, 80px); display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
@@ -331,7 +331,7 @@ body.raikan-site { font-family:var(--font-dm-sans),Arial,sans-serif; color:var(-
   .home-split .folder-panel {
     height: max(400px, calc(100svh - var(--home-header) - var(--home-space) - var(--home-space) - var(--home-tab-height)));
     min-height: 400px;
-    background-image: url('/images/redesign/folder-panel.png');
+    background-image: none;
     background-position: left center;
     background-size: 220% auto;
     border-radius: calc(13 * var(--home-u));
@@ -357,7 +357,7 @@ body.raikan-site { font-family:var(--font-dm-sans),Arial,sans-serif; color:var(-
 
 /* Keep the paper illustration separate from the texture on phones and tablets. */
 @media (max-width: 899px) {
-  .home-split .folder-panel { background-image: url('/images/redesign/folder-panel.png'); background-position: left center; background-size: 220% auto; }
+  .home-split .folder-panel { background-image: none; background-position: left center; background-size: 220% auto; }
   .home-split .folder-art { display: none; }
   .home-split .folder-documents { display: block; position: absolute; width: 40%; height: 90%; top: 5%; right: 2%; object-fit: contain; }
 }
@@ -385,7 +385,7 @@ body.raikan-site { font-family:var(--font-dm-sans),Arial,sans-serif; color:var(-
 .editorial-page { width: 100%; max-width: 1600px; margin-inline: auto; padding-top: 24px; padding-bottom: 72px; }
 .paper-page-intro { display: grid; grid-template-columns: minmax(0, 1fr) 240px; align-items: center; gap: clamp(24px, 5vw, 100px); padding: 24px 0 36px; margin-bottom: 22px; border-bottom: 1px solid #d3cbbd; }
 .page-intro-copy { min-width: 0; }
-.paper-page-intro .eyebrow { color: var(--orange-dark); margin-bottom: 16px; }
+.paper-page-intro .eyebrow { color: var(--brand-accent-dark); margin-bottom: 16px; }
 .paper-page-intro h1 { font-size: clamp(48px, 5.3vw, 82px); max-width: 23ch; margin: 0 0 8px; line-height: 1.05; }
 .intro-brush { width: clamp(150px, 19vw, 280px); height: 10px; object-fit: fill; margin: 5px 0 20px; }
 .page-intro-copy > p:last-child { max-width: 58ch; font-size: clamp(18px, 1.5vw, 22px); line-height: 1.5; margin: 0; }
@@ -396,45 +396,45 @@ body.raikan-site { font-family:var(--font-dm-sans),Arial,sans-serif; color:var(-
 
 .forms-service-navigation { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 8px 0 24px; }
 .forms-service-navigation a { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 12px 22px; border: 1px solid #c8beae; border-radius: 9px 9px 0 0; background: var(--paper-light); color: var(--ink); font-size: 15px; line-height: 1.3; }
-.forms-service-navigation a:hover { border-color: var(--orange); color: var(--orange-dark); }
-.forms-service-navigation a[aria-current=page] { background: var(--orange); border-color: var(--orange); color: white; }
+.forms-service-navigation a:hover { border-color: var(--brand-accent); color: var(--brand-accent-dark); }
+.forms-service-navigation a[aria-current=page] { background: var(--brand-accent); border-color: var(--brand-accent); color: white; }
 .forms-tools { padding: 0 0 22px; border-top: 0; margin-bottom: 28px; }
 .form-search-field { display: flex; align-items: center; gap: 12px; width: min(100%, 540px); min-height: 52px; padding: 0 16px; background: var(--paper-light); border: 1px solid #bdb2a1; border-radius: 5px; }
-.form-search-field svg { color: var(--orange-dark); flex-shrink: 0; }
+.form-search-field svg { color: var(--brand-accent-dark); flex-shrink: 0; }
 .forms-tools .form-search-field input { border: 0; background: transparent; width: 100%; padding: 14px 0; min-width: 0; }
 .form-search-field:focus-within { outline: 2px solid #754496; outline-offset: 3px; }
 .forms-tools .form-search-field input:focus { outline: none; }
 .forms-result-count { font-size: 14px; color: #655c4f; margin: 0 0 20px; }
 .forms-category { border: 1px solid #d0c5b4; background: var(--paper-light); border-radius: 12px; margin-bottom: 36px; box-shadow: 0 12px 24px -22px #3d3028; overflow: hidden; }
-.forms-category > h2 { background: var(--orange); background-image: url('/images/redesign/folder-panel.png'); background-size: 240% auto; background-position: left center; color: var(--paper-light); font-size: clamp(28px, 2.7vw, 38px); line-height: 1.15; padding: 20px 28px; margin: 0; }
+.forms-category > h2 { background: var(--brand-accent); background-image: none; background-size: 240% auto; background-position: left center; color: var(--paper-light); font-size: clamp(28px, 2.7vw, 38px); line-height: 1.15; padding: 20px 28px; margin: 0; }
 .forms-category .form-links { padding-inline: 28px; gap: 0 36px; }
 .forms-category .form-links a { border-color: #ddd3c5; padding: 23px 0; }
 .forms-category .form-links a:hover strong { text-decoration: underline; text-underline-offset: 5px; }
-.forms-category .form-links a > svg { color: var(--orange-dark); }
+.forms-category .form-links a > svg { color: var(--brand-accent-dark); }
 .form-links strong { font-size: 18px; line-height: 1.4; }
 .form-links small { max-width: 52ch; line-height: 1.55; }
 .forms-category .form-subgroup { margin: 0; padding-top: 24px; }
 .forms-category .form-subgroup + .form-subgroup { border-top: 1px solid #c8beae; }
 .forms-category .form-subgroup > :is(h3,p) { margin-inline: 28px; }
-.forms-category .form-subgroup h3 { font-size: 29px; color: var(--orange-dark); margin-bottom: 12px; }
-.empty-results { background: var(--paper-light); padding: 32px; border-left: 4px solid var(--orange); border-radius: 4px; }
+.forms-category .form-subgroup h3 { font-size: 29px; color: var(--brand-accent-dark); margin-bottom: 12px; }
+.empty-results { background: var(--paper-light); padding: 32px; border-left: 4px solid var(--brand-accent); border-radius: 4px; }
 
 .contact-grid { grid-template-columns: minmax(0, 1.35fr) minmax(280px, .85fr); gap: clamp(32px, 5vw, 80px); align-items: start; }
-.enquiry-paper { border-radius: 10px; border-top: 5px solid var(--orange); padding: clamp(26px, 3vw, 48px); box-shadow: 0 16px 30px -24px #3b2a22; }
+.enquiry-paper { border-radius: 10px; border-top: 5px solid var(--brand-accent); padding: clamp(26px, 3vw, 48px); box-shadow: 0 16px 30px -24px #3b2a22; }
 .enquiry-paper h2 { font-size: clamp(36px, 3vw, 48px); }
 .contact-aside { padding: 16px 0; }
-.contact-aside .eyebrow { color: var(--orange-dark); }
+.contact-aside .eyebrow { color: var(--brand-accent-dark); }
 .contact-aside h2 { font-size: clamp(34px, 3.2vw, 46px); margin-bottom: 14px; }
 .office-block { padding: 22px 0; }
 .office-block h3 { font-size: 30px; }
-.office-block a svg, .contact-email svg { color: var(--orange-dark); }
+.office-block a svg, .contact-email svg { color: var(--brand-accent-dark); }
 .office-block a:hover, .contact-email:hover { text-decoration: underline; }
 .contact-email { width: fit-content; }
 
-.team-lead { grid-template-columns: minmax(240px, .8fr) minmax(0, 1.2fr); padding: clamp(26px, 3.4vw, 54px); background: var(--paper-light); border: 1px solid #d0c5b4; border-top: 5px solid var(--orange); gap: clamp(32px, 5vw, 80px); box-shadow: 0 16px 30px -24px #3b2a22; }
+.team-lead { grid-template-columns: minmax(240px, .8fr) minmax(0, 1.2fr); padding: clamp(26px, 3.4vw, 54px); background: var(--paper-light); border: 1px solid #d0c5b4; border-top: 5px solid var(--brand-accent); gap: clamp(32px, 5vw, 80px); box-shadow: 0 16px 30px -24px #3b2a22; }
 .team-photo { padding: 40px 24px; background: var(--paper); border: 1px solid #d6cdbf; min-height: 220px; display: flex; align-items: center; justify-content: center; }
 .team-photo img { max-width: 340px; height: auto; }
-.team-lead .eyebrow { color: var(--orange-dark); }
+.team-lead .eyebrow { color: var(--brand-accent-dark); }
 .team-lead h2 { font-size: clamp(40px, 3.8vw, 58px); }
 .team-lead p { max-width: 48ch; font-size: 18px; line-height: 1.55; }
 .team-lead .text-link { display: flex; width: fit-content; }
@@ -442,7 +442,7 @@ body.raikan-site { font-family:var(--font-dm-sans),Arial,sans-serif; color:var(-
 .team-section > h2 { font-size: clamp(38px, 4vw, 56px); }
 .team-list article { padding: 24px 0; border-top: 2px solid #d7c8b5; }
 .team-list h3 { font-size: clamp(25px, 2.3vw, 33px); }
-.team-list p { color: var(--orange-dark); }
+.team-list p { color: var(--brand-accent-dark); }
 .editorial-page > .next-step { margin-inline: 0; margin-top: 28px; padding: 36px 0 0; }
 .editorial-page > .next-step h2 { font-size: clamp(38px, 4.6vw, 66px); }
 .editorial-page > .next-step p { font-size: 19px; }
@@ -452,17 +452,17 @@ body.raikan-site { font-family:var(--font-dm-sans),Arial,sans-serif; color:var(-
 .site-main > :not(.new-page) { padding-top: 34px; padding-bottom: 64px; }
 .site-main > :not(.new-page) > [class*="max-w-"] { width: 100%; max-width: 1180px; margin-inline: auto; padding-inline: clamp(20px, 3vw, 50px); }
 .site-main > :not(.new-page) > :is(.max-w-xl, .max-w-2xl) { max-width: 760px; }
-.site-main > :not(.new-page) :is(div,header,section).text-center:has(> h1) { text-align: left; position: relative; padding: 18px 200px 26px 0; min-height: 225px; margin-bottom: 28px; border-bottom: 1px solid #d3cbbd; background-image: url('/images/redesign/paper-stack-v2.png'); background-position: right 20px center; background-size: 142px auto; background-repeat: no-repeat; }
-.site-main > :not(.new-page) h1 { max-width: none; font-size: clamp(40px, 4.8vw, 70px); line-height: 1.08; padding-bottom: 20px; background-image: url('/images/redesign/underline-brush.png'); background-repeat: no-repeat; background-position: left bottom; background-size: 210px 8px; margin-bottom: 16px; }
+.site-main > :not(.new-page) :is(div,header,section).text-center:has(> h1) { text-align: left; position: relative; padding: 18px 200px 26px 0; min-height: 225px; margin-bottom: 28px; border-bottom: 1px solid #d3cbbd; background-image: url('/images/redesign/paper-stack-blue.png'); background-position: right 20px center; background-size: 142px auto; background-repeat: no-repeat; }
+.site-main > :not(.new-page) h1 { max-width: none; font-size: clamp(40px, 4.8vw, 70px); line-height: 1.08; padding-bottom: 20px; background-image: url('/images/redesign/underline-blue.svg'); background-repeat: no-repeat; background-position: left bottom; background-size: 210px 8px; margin-bottom: 16px; }
 .site-main > :not(.new-page) .text-center:has(> h1) > p { margin-inline: 0; max-width: 58ch; font-size: 16px; line-height: 1.6; }
 .site-main > :not(.new-page) .text-center:has(> h1) > .w-16.h-1 { display: none; }
-.raikan-site .site-main > :not(.new-page) :is(div,section):has(> form) { background: var(--paper-light); border: 1px solid #cfc4b3; border-top: 4px solid var(--orange); border-top-color: var(--orange) !important; border-radius: 10px; box-shadow: 0 16px 30px -25px #3b2a22; }
-.site-main > :not(.new-page) [class~="border-[#087caa]"] { border-color: var(--orange) !important; }
-.site-main > :not(.new-page) form :is(h2,h3) { color: var(--orange-dark); }
+.raikan-site .site-main > :not(.new-page) :is(div,section):has(> form) { background: var(--paper-light); border: 1px solid #cfc4b3; border-top: 4px solid var(--brand-accent); border-top-color: var(--brand-accent) !important; border-radius: 10px; box-shadow: 0 16px 30px -25px #3b2a22; }
+.site-main > :not(.new-page) [class~="border-[#087caa]"] { border-color: var(--brand-accent) !important; }
+.site-main > :not(.new-page) form :is(h2,h3) { color: var(--brand-accent-dark); }
 .site-main > :not(.new-page) form :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select) { min-height: 44px; }
 .site-main > :not(.new-page) form label { font-size: 13px; line-height: 1.45; }
 .site-main > :not(.new-page) form button[type=submit] { text-transform: none; letter-spacing: normal; font-size: 15px; min-height: 48px; padding: 14px 24px; border-radius: 5px; }
-.site-main > :not(.new-page) article { border-top: 4px solid var(--orange); background: var(--paper-light); box-shadow: 0 12px 20px -22px #3b2a22; }
+.site-main > :not(.new-page) article { border-top: 4px solid var(--brand-accent); background: var(--paper-light); box-shadow: 0 12px 20px -22px #3b2a22; }
 .site-main > :not(.new-page) article h2 { font-size: 30px; line-height: 1.2; }
 .site-main > :not(.new-page) > .max-w-xl:has(> h1) { text-align: left; }
 .site-main > :not(.new-page) > .max-w-xl:has(> h1) > p { margin-inline: 0; font-size: 16px; }
@@ -525,10 +525,10 @@ body.raikan-site { font-family:var(--font-dm-sans),Arial,sans-serif; color:var(-
 .footer-expanded .footer-brand .wordmark img { width: 100%; height: auto; }
 .footer-brand-description { max-width: 26ch; font-size: 14px; line-height: 1.65; color: #514d44; margin: 20px 0 14px; }
 .footer-expanded a { text-decoration: none; }
-.footer-expanded a:hover { text-decoration: underline; text-decoration-color: var(--orange-dark); text-decoration-thickness: 2px; }
+.footer-expanded a:hover { text-decoration: underline; text-decoration-color: var(--brand-accent-dark); text-decoration-thickness: 2px; }
 .footer-contact-link { display: flex; align-items: center; gap: 8px; width: fit-content; max-width: 100%; min-height: 36px; font-size: 14px; overflow-wrap: anywhere; }
 .footer-expanded svg { flex-shrink: 0; }
-.footer-contact-link > svg:first-child, .footer-address > svg, .footer-office-phone > svg { color: var(--orange-dark); }
+.footer-contact-link > svg:first-child, .footer-address > svg, .footer-office-phone > svg { color: var(--brand-accent-dark); }
 .raikan-site .footer-expanded :is(.footer-nav-group, .footer-offices) > h2 { font-family: var(--font-dm-sans), Arial, sans-serif; font-size: 12px; font-weight: 650; line-height: 1.5; letter-spacing: .075em; text-transform: uppercase; margin: 0 0 15px; }
 .footer-nav-group ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 3px; }
 .footer-nav-group li { min-width: 0; }

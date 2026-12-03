@@ -11,7 +11,7 @@ export default function AdminShell({access,children}:{access:AdminAccess;childre
  const path=usePathname();const [open,setOpen]=useState(false);
  return <div className="admin-workspace"><a href="#admin-main" className="admin-skip">Skip to workspace</a>
   <aside className={`admin-sidebar${open?' is-open':''}`}>
-   <Link href="/admin" className="admin-logo" onClick={()=>setOpen(false)}><Image src="/images/redesign/logo-warm.png" alt="Raikan Corporation" width={1871} height={840} sizes="150px"/></Link>
+   <Link href="/admin" className="admin-logo" onClick={()=>setOpen(false)}><Image src="/images/logo.png" alt="Raikan Corporation" width={1871} height={840} sizes="150px"/></Link>
    <p className="admin-sidebar-label">OWNER WORKSPACE</p>
    <nav aria-label="Workspace navigation">{workspaceModules.filter(item=>access.permissions.includes(item.permission)).map(item=>{const Icon=icons[item.key];const active=item.href==='/admin'?path==='/admin':path.startsWith(item.href);return <Link href={item.href} aria-current={active?'page':undefined} key={item.key} onClick={()=>setOpen(false)}><Icon size={18}/>{item.label}</Link>;})}</nav>
    <div className="admin-sidebar-bottom"><div className="admin-account"><span className="admin-avatar">{(access.name||'O').charAt(0).toUpperCase()}</span><span><strong>{access.name||'Owner'}</strong><small>{access.owner?'Owner · full access':'Staff · restricted access'}</small></span></div><SignOut/></div>

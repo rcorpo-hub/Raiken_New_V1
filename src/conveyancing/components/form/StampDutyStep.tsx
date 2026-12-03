@@ -6,7 +6,7 @@ import { StampDutyScreen } from './screens';
 
 interface StampDutyStepProps {
   stampDuty: StampDutyFormData;
-  /** The relief questions, or the eligibility criteria. */
+  /** Relief, contract dates and eligibility are short separate screens. */
   screen: StampDutyScreen;
   errors: Record<string, string>;
   onChange: (patch: Partial<StampDutyFormData>) => void;
@@ -59,6 +59,7 @@ export const StampDutyStep: React.FC<StampDutyStepProps> = ({ stampDuty, screen,
 
       {/* Two questions per row; each appears once the earlier answers lead to it */}
       <div className="rk-question-grid">
+        {screen === 'stampDuty' && <>
         <ChoiceCards
           id="stampDuty-reliefEligible"
           label="Do you think you may be eligible for stamp duty relief?"
@@ -93,6 +94,8 @@ export const StampDutyStep: React.FC<StampDutyStepProps> = ({ stampDuty, screen,
           />
         )}
 
+        </>}
+        {screen === 'contract' && <>
         {show.signedAfter && (
           <ChoiceCards id="stampDuty-contractSignedOnOrAfter6Jul2024" label="Was the contract signed on or after 6 July 2024?" required
             options={YES_NO} value={stampDuty.contractSignedOnOrAfter6Jul2024} error={e('contractSignedOnOrAfter6Jul2024')}
@@ -113,6 +116,7 @@ export const StampDutyStep: React.FC<StampDutyStepProps> = ({ stampDuty, screen,
             onChange={v => onChange({ underPriceThreshold: v as YesNo })} />
         )}
 
+        </>}
       </div>
     </>
   );

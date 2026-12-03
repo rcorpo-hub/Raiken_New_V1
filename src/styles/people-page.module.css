@@ -1,0 +1,6 @@
+/* On shorter desktops, begin the contact card after a complete hero screen. */
+@media (min-width: 801px) and (max-height: 1099px) {
+  .page:global(.creative-inner) > :global(.inner-hero) {
+    min-height: calc(100svh - var(--home-header, 112px) - 12px);
+  }
+}

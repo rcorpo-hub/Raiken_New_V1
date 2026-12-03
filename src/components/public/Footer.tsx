@@ -33,7 +33,7 @@ export default async function Footer() {
         <div className="footer-main-grid">
           <div className="footer-brand">
             <Link href="/" className="wordmark" aria-label="Raikan Corporation home">
-              <Image src="/images/redesign/logo-warm.png" alt="Raikan Corporation" width={1871} height={840} sizes="(max-width: 640px) 160px, 200px" />
+              <Image src="/images/logo.png" alt="Raikan Corporation" width={1871} height={840} sizes="(max-width: 640px) 160px, 200px" />
             </Link>
             <p className="footer-brand-description">{content.description}</p>
             <a className="footer-contact-link" href={`mailto:${contact.email}`}><Mail size={18} aria-hidden="true" />{contact.email}</a>

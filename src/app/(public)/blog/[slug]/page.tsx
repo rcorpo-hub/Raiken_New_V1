@@ -84,6 +84,6 @@ export default async function BlogPostPage({
 
   return <ReadingArticle title={post.title} category="Conveyancing" edition={post.date} bodyText={post.contentHtml} imageSubject={newsImageSubject('conveyancing','/blog/'+slug)} blog>
     <div dangerouslySetInnerHTML={{__html:post.contentHtml}}/>
-    <aside className="article-form-note"><h2>Ready to get started?</h2><p>Tell our team about your property matter through the combined conveyancing form.</p><Link href="/nc" className="button button-orange">Start conveyancing intake</Link></aside>
+    <aside className="article-form-note"><h2>Ready to get started?</h2><p>Tell our team about your property matter through the combined conveyancing form.</p><Link href="/nc" className="button button-primary">Start conveyancing intake</Link></aside>
   </ReadingArticle>;
 }

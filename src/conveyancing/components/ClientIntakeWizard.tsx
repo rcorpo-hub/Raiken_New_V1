@@ -14,14 +14,14 @@ import {
 } from '../utils/validation';
 import {
   Address, applyAddressChange, applySameAsAbove, collectDocuments, createInitialFormData, createParty,
-  MAX_PARTIES, partyHasAnswers, StepKey, stepFromNumber, stepsFor, stepTitle, stepToNumber
+  MAX_PARTIES, partyHasAnswers, StepKey, stepFromNumber, stepsFor, stepToNumber
 } from './form/formState';
-import { FieldProblemsContext, Notice, Stepper } from './form/fields';
+import { FieldProblemsContext, Notice } from './form/fields';
 import { partyDisplayName, PeopleStep } from './form/PeopleStep';
 import { PropertyStep } from './form/PropertyStep';
 import { StampDutyStep } from './form/StampDutyStep';
 import { ReviewProblem, ReviewStep } from './form/ReviewStep';
-import { allScreens, PersonScreen, PropertyScreen, ScreenId, screensFor, StampDutyScreen } from './form/screens';
+import { PersonScreen, PropertyScreen, ScreenId, screensFor, StampDutyScreen } from './form/screens';
 import { useSessionSync } from './form/useSecureSessionSync';
 import { SaveStatus, saveStateFor } from './form/SaveStatus';
 import { PreSubmitModal } from './PreSubmitModal';
@@ -43,7 +43,7 @@ const NEXT_STEP_LABEL: Partial<Record<StepKey, string>> = {
 export const ClientIntakeWizard: React.FC = () => {
   const [step, setStep] = useState<StepKey>('start');
   const [partyIndex, setPartyIndex] = useState(0);
-  /** Each person has two pages; the other steps are one page each (see screens.ts). */
+  /** Short screens partition each stage; validation ownership is defined in screens.ts. */
   const [screenId, setScreenId] = useState<ScreenId>('details');
   const [formData, setFormData] = useState<ClientIntakeFormData>(createInitialFormData);
   const [attempted, setAttempted] = useState<Partial<Record<StepKey, boolean>>>({});
@@ -532,11 +532,6 @@ export const ClientIntakeWizard: React.FC = () => {
     );
   }
 
-  // Progress across every screen of the form, so the bar moves on each "Continue"
-  const everyScreen = allScreens(formSteps, formData);
-  const position = everyScreen.findIndex(s => s.step === step && s.partyIndex === partyIndex && s.id === screen.id);
-  const progress = everyScreen.length ? (Math.max(0, position) + 1) / everyScreen.length : 0;
-
   let primaryLabel: string;
   const nextScreen = screens[screenIndex + 1];
   if (isFinalScreen) primaryLabel = isSubmitting ? 'Sending…' : 'Send my form';
@@ -550,11 +545,7 @@ export const ClientIntakeWizard: React.FC = () => {
 
   return (
     <div className="rk-form-page">
-      <Stepper
-        steps={formSteps.map(s => stepTitle(s, role))}
-        current={Math.max(0, formSteps.indexOf(step))}
-        progress={progress}
-        aside={(
+      <div className="rk-matter-header">
           <div className="rk-matter-summary">
             <span>
               {role === 'Purchaser' ? 'Buying' : 'Selling'}
@@ -563,8 +554,7 @@ export const ClientIntakeWizard: React.FC = () => {
             </span>
             <button type="button" onClick={openSetup} aria-label="Change buying or selling and number of people">Change</button>
           </div>
-        )}
-      />
+      </div>
 
       <FieldProblemsContext.Provider value={liveErrors}>
         <section

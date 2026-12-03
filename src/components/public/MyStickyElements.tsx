@@ -49,13 +49,13 @@ export default function MyStickyElements() {
           <a
             href="mailto:r@rcorpo.com"
             aria-label="Email"
-            className="w-11 h-11 bg-[#DC483C] hover:bg-[#c23b30] text-white flex items-center justify-center transition-colors cursor-pointer shadow-md"
+            className="w-11 h-11 bg-[#0085aa] hover:bg-[#006c8e] text-white flex items-center justify-center transition-colors cursor-pointer shadow-md"
           >
             <Mail className="w-5 h-5" />
           </a>
           <a
             href="mailto:r@rcorpo.com"
-            className="absolute left-11 top-0 h-11 px-4 bg-[#DC483C] text-white text-xs font-semibold flex items-center whitespace-nowrap overflow-hidden max-w-0 opacity-0 group-hover:max-w-xs group-hover:opacity-100 transition-all duration-300 rounded-r shadow-md cursor-pointer pointer-events-none group-hover:pointer-events-auto"
+            className="absolute left-11 top-0 h-11 px-4 bg-[#0085aa] text-white text-xs font-semibold flex items-center whitespace-nowrap overflow-hidden max-w-0 opacity-0 group-hover:max-w-xs group-hover:opacity-100 transition-all duration-300 rounded-r shadow-md cursor-pointer pointer-events-none group-hover:pointer-events-auto"
           >
             Email
           </a>

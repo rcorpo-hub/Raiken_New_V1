@@ -7,9 +7,7 @@ import styles from '@/styles/composition-trial.module.css';
 type Member={name:string;role:string};
 export default function TeamDirectory({members}:{members:Member[]}) {
   const [query,setQuery]=useState('');
-  const [role,setRole]=useState('');
-  const roles=[...new Set(members.map(member=>member.role).filter(Boolean))];
-  const matches=members.filter(member=>(!role||member.role===role)&&`${member.name} ${member.role}`.toLowerCase().includes(query.trim().toLowerCase()));
+  const matches=members.filter(member=>`${member.name} ${member.role}`.toLowerCase().includes(query.trim().toLowerCase()));
   return <section className={styles.directory} id="meet-the-team" aria-labelledby="directory-title">
     <div className={styles.directoryHeading}>
       <div>
@@ -25,7 +23,6 @@ export default function TeamDirectory({members}:{members:Member[]}) {
       </label>
     </div>
     <div className={styles.directoryControls}>
-      <div className="inner-filter-pills" role="group" aria-label="Team roles">{['',...roles].map(value=><button key={value} type="button" aria-pressed={role===value} onClick={()=>setRole(value)}>{value||'Everyone'}</button>)}</div>
       <p className={styles.resultCount} role="status">{matches.length} {matches.length===1?'person':'people'}</p>
     </div>
     {matches.length?<div className={`team-list ${styles.memberGrid}`}>
@@ -33,6 +30,6 @@ export default function TeamDirectory({members}:{members:Member[]}) {
         <span className={styles.initials} aria-hidden="true">{member.name.split(/\s+/).map(word=>word[0]).slice(0,2).join('')}</span>
         <div className={styles.memberText}><h3 className={styles.memberName}>{member.name}</h3><p className={styles.memberRole}>{member.role}</p></div>
       </article>)}
-    </div>:<div className="inner-empty"><h3>No matching team member.</h3><p>Try another name or clear the filters to see everyone.</p><button type="button" className="button button-paper" onClick={()=>{setQuery('');setRole('');}}>Show everyone</button></div>}
+    </div>:<div className="inner-empty"><h3>No matching team member.</h3><p>Try another name or clear the search to see everyone.</p><button type="button" className="button button-paper" onClick={()=>setQuery('')}>Show everyone</button></div>}
   </section>;
 }

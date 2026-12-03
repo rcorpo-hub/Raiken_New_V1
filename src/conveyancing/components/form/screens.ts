@@ -2,19 +2,11 @@ import { ClientIntakeFormData } from '../../types/index';
 import { stampDutyVisibility } from '../../utils/validation';
 import { StepKey } from './formState';
 
-/*
- * The pages of each step, grouped as in the approved design preview:
- * each person has two pages (personal details, then address and identity);
- * the property step has two for buyers (the property, then the mortgage and broker) and one for sellers;
- * stamp duty has one, plus an eligibility page for clients whose answers lead to the criteria;
- * review is one page.
- * A page knows which fields (error keys / element ids) belong to it, so validation,
- * "Continue" and "go to the problem" work one page at a time.
- */
+/** Short screens own their validation keys; the server data and coarse saved stages are unchanged. */
 
-export type PersonScreen = 'details' | 'address';
-export type PropertyScreen = 'property' | 'finance';
-export type StampDutyScreen = 'stampDuty' | 'eligibility';
+export type PersonScreen = 'details' | 'contact' | 'address' | 'identity';
+export type PropertyScreen = 'property' | 'propertyAddress' | 'finance';
+export type StampDutyScreen = 'stampDuty' | 'contract' | 'eligibility';
 export type ScreenId = PersonScreen | PropertyScreen | StampDutyScreen | 'review';
 
 export interface Screen {
@@ -26,36 +18,40 @@ export interface Screen {
   owns: (fieldKey: string) => boolean;
 }
 
-/** Fields on the first page of each person; everything else of theirs is on the address page. */
-const DETAILS_FIELDS = ['firstName', 'middleName', 'lastName', 'dob', 'mobile', 'email'];
+const DETAILS_FIELDS = ['firstName', 'middleName', 'lastName', 'dob'];
+const CONTACT_FIELDS = ['mobile', 'email', 'phoneCountryCode'];
+const IDENTITY_FIELDS = ['residencyStatus', 'occupation'];
 
 export function personScreens(partyId: string): Screen[] {
-  const field = (k: string) => (k.startsWith(`${partyId}-`) ? k.slice(partyId.length + 1) : null);
+  const field = (key: string) => key.startsWith(`${partyId}-`) ? key.slice(partyId.length + 1) : '';
   return [
-    { id: 'details', title: 'Personal details', short: 'personal details', owns: k => DETAILS_FIELDS.includes(field(k) ?? '') },
-    { id: 'address', title: 'Current address', short: 'address', owns: k => field(k) !== null && !DETAILS_FIELDS.includes(field(k) as string) }
+    {id: 'details', title: 'Personal details', short: 'personal details', owns: key => DETAILS_FIELDS.includes(field(key))},
+    {id: 'contact', title: 'Contact details', short: 'contact details', owns: key => CONTACT_FIELDS.includes(field(key))},
+    {id: 'address', title: 'Current address', short: 'address', owns: key => !!field(key) && ![...DETAILS_FIELDS, ...CONTACT_FIELDS, ...IDENTITY_FIELDS].includes(field(key))},
+    {id: 'identity', title: 'A little more about you', short: 'residency and occupation', owns: key => IDENTITY_FIELDS.includes(field(key))}
   ];
 }
 
+const PROPERTY_ADDRESS_FIELDS = ['property-addressLine1', 'property-suburb', 'property-state', 'property-postcode'];
 function propertyScreens(data: ClientIntakeFormData): Screen[] {
-  // Sellers have no broker questions, so their mortgage question sits on the property page
-  if (data.role === 'Vendor') {
-    return [{ id: 'property', title: 'Property details', short: 'property', owns: k => k.startsWith('property-') || k.startsWith('finance-') }];
-  }
-  return [
-    { id: 'property', title: 'Property details', short: 'property', owns: k => k.startsWith('property-') },
-    { id: 'finance', title: 'Mortgage', short: 'mortgage', owns: k => k.startsWith('finance-') || k === 'howDidYouHear' }
+  const pages: Screen[] = [
+    {id: 'property', title: 'Property details', short: 'property', owns: key => key.startsWith('property-') && !PROPERTY_ADDRESS_FIELDS.includes(key) || data.role === 'Vendor' && key.startsWith('finance-')},
+    {id: 'propertyAddress', title: 'Property address', short: 'property address', owns: key => PROPERTY_ADDRESS_FIELDS.includes(key)}
   ];
+  if (data.role !== 'Vendor') pages.push({id: 'finance', title: 'Mortgage', short: 'mortgage', owns: key => key.startsWith('finance-') || key === 'howDidYouHear'});
+  return pages;
 }
 
 /** The eligibility criteria are long, so they get their own page (only for clients whose answers lead there). */
 const ELIGIBILITY_FIELDS = ['stampDuty-meetsEligibilityCriteria'];
+const CONTRACT_FIELDS = ['stampDuty-contractSignedOnOrAfter6Jul2024', 'stampDuty-contractSignedBetween15Jun2023And5Jul2024', 'stampDuty-underPriceThreshold'];
 
 function stampDutyScreens(data: ClientIntakeFormData): Screen[] {
   const show = stampDutyVisibility(data.stampDuty);
   const screens: Screen[] = [
-    { id: 'stampDuty', title: 'Stamp duty relief', short: 'stamp duty', owns: k => k.startsWith('stampDuty-') && !ELIGIBILITY_FIELDS.includes(k) }
+    { id: 'stampDuty', title: 'Stamp duty relief', short: 'stamp duty', owns: k => k.startsWith('stampDuty-') && ![...ELIGIBILITY_FIELDS, ...CONTRACT_FIELDS].includes(k) }
   ];
+  if (show.signedAfter) screens.push({id: 'contract', title: 'Contract details', short: 'contract details', owns: key => CONTRACT_FIELDS.includes(key)});
   if (show.criteria) {
     screens.push({ id: 'eligibility', title: 'Eligibility criteria', short: 'eligibility', owns: k => ELIGIBILITY_FIELDS.includes(k) });
   }
@@ -77,18 +73,4 @@ export function screensFor(step: StepKey, data: ClientIntakeFormData, partyIndex
     case 'review': return [REVIEW_SCREEN];
     default: return [];
   }
-}
-
-/** Every page of the form in order, for the progress bar. */
-export function allScreens(steps: StepKey[], data: ClientIntakeFormData): Array<{ step: StepKey; partyIndex: number; id: ScreenId }> {
-  const out: Array<{ step: StepKey; partyIndex: number; id: ScreenId }> = [];
-  steps.forEach(step => {
-    if (step === 'start') return;
-    if (step === 'people') {
-      data.parties.forEach((_, i) => screensFor('people', data, i).forEach(s => out.push({ step, partyIndex: i, id: s.id })));
-    } else {
-      screensFor(step, data).forEach(s => out.push({ step, partyIndex: 0, id: s.id }));
-    }
-  });
-  return out;
 }

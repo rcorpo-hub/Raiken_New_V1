@@ -6,7 +6,7 @@ import { PropertyScreen } from './screens';
 
 interface PropertyStepProps {
   formData: ClientIntakeFormData;
-  /** Page 1: the property. Page 2 (buyers only): the mortgage and broker details. */
+  /** Property questions and address are separate; buyers also have a mortgage screen. */
   screen: PropertyScreen;
   errors: Record<string, string>;
   onPropertyChange: (patch: Partial<PropertyFormData>) => void;
@@ -15,8 +15,8 @@ interface PropertyStepProps {
 }
 
 /**
- * The property step. Buyers answer it over two pages (the property, then the mortgage and their broker);
- * sellers have no broker questions, so their mortgage question sits on the property page.
+ * Separate transaction questions from the address. Sellers have no broker questions,
+ * so their mortgage question stays with the transaction questions.
  */
 export const PropertyStep: React.FC<PropertyStepProps> = ({
   formData, screen, errors, onPropertyChange, onFinanceChange, onHowDidYouHearChange
@@ -76,6 +76,7 @@ export const PropertyStep: React.FC<PropertyStepProps> = ({
 
   return (
     <div className="rk-fields">
+      {screen === 'property' && <>
       <CurrencyField
         id="property-purchasePrice"
         label={isPurchaser ? 'Purchase price' : 'Sale price'}
@@ -95,6 +96,8 @@ export const PropertyStep: React.FC<PropertyStepProps> = ({
         onChange={v => onPropertyChange({ settlementDate: v })}
       />
 
+      </>}
+      {screen === 'propertyAddress' && <>
       <TextField id="property-addressLine1" label="Property address" required autoComplete="off"
         value={property.addressLine1} error={errors['property-addressLine1']}
         onChange={v => onPropertyChange({ addressLine1: v })} />
@@ -113,7 +116,8 @@ export const PropertyStep: React.FC<PropertyStepProps> = ({
         value={property.postcode} error={errors['property-postcode']}
         onChange={v => onPropertyChange({ postcode: v.replace(/\D/g, '').slice(0, 4) })} />
 
-      {isPurchaser ? (
+      </>}
+      {screen === 'property' && (isPurchaser ? (
         <>
           <SelectField
             id="property-intendedUse"
@@ -158,7 +162,7 @@ export const PropertyStep: React.FC<PropertyStepProps> = ({
               onChange={v => onFinanceChange({ lenderName: v })} />
           )}
         </>
-      )}
+      ))}
     </div>
   );
 };

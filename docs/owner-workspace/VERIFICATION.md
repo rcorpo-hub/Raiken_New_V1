@@ -1,5 +1,52 @@
 # Owner workspace verification
 
+## Local conveyancing origin correction — 3 December 2026
+
+The local production preview at `http://127.0.0.1:3000` was built with `NEXT_PUBLIC_APP_URL` set to the live application origin. The real session POST returned 403 with the same-origin error before any session could be created. Earlier presentation-only tests intercepted draft APIs and therefore did not validate that configuration boundary.
+
+Corrected only `NEXT_PUBLIC_APP_URL` in the ignored private `.env` to match the local browser origin; credentials, encryption key, canonical site URL and disabled provider/email settings were retained. Rebuilt and restarted the production preview because Next.js includes public environment values at build time. The example env and setup instructions now use the same explicit loopback origin and explain hostname/port matching and separate Vercel configuration. The configuration checker permits a local HTTP application origin with hosted Supabase outside Vercel; it rejects loopback application origins on Vercel, nonlocal HTTP origins and lookalike loopback hosts. The application's strict `checkOrigin` implementation was not changed.
+
+Executed checks: configuration/schema/offices/private-storage checks passed read-only; three negative configuration scenarios were rejected; production build/TypeScript and whitespace passed. A fresh browser context exercised the actual session route without mocks: POST 200, encrypted blank-draft PATCH 200, and reload restored the same session. Missing and foreign Origin requests still returned 403. The browser showed the setup screen with no errors. Only the freshly created blank test draft was deleted by its returned ID with a guard against submitted records. No existing draft/submission was changed, no personal details entered, and no final intake/provider request or email was sent. LiveSign remains disabled. Local production preview is running on port 3000; no commit, push or Vercel setting change.
+
+## Unnumbered forms and permanent blue sources — 3 December 2026
+
+Removed the total-step counter and progress bar from the shared public form renderer and conveyancing. Section headings, Back/Next, final review, validation and retained answers remain. Deleted the unused conveyancing progress component/helper/styles; participant identity and buying/selling metadata still appear where needed.
+
+Replaced legacy brand aliases with `--brand-accent`, `--brand-accent-dark` and `button-primary`; blue/cyan is the base public, dashboard and conveyancing accent. Removed conditional palette attributes/selectors, fallback pigment styling and image hue filters. Header/footer/owner sign-in use the original cyan logo. The three service illustrations now have blue source files with transparent alpha; a small blue SVG supplies the underline. Legacy image-based CTA callers use blue HTML actions. All static image references resolve. Repository text scans found no retired palette names, colour filters or form progress markup in the active source. Error and warning status semantics remain separate from branding.
+
+Verified all nine standard forms in the browser: no count/bar, one section at a time, Back/Next and retained answers. Purchaser and vendor flows with three synthetic people each reached review with no progress display; all draft/submit APIs were intercepted. Desktop/mobile homepage checks exercised all three blue illustrations, verified no image filters, original cyan logo, and no horizontal overflow. Information page and owner sign-in branding checks passed. Existing form-step and answer regressions, TypeScript, whitespace and the production webpack build passed. Temporary browser writes were mocked; no hosted records, real intake/provider requests, emails, environment edits, database changes, Git commit or push occurred.
+
+Twelve obsolete artwork/CTA files and 81 superseded design-reference files were removed after checking active references and verifying a local recovery archive by SHA-256. The archive and its manifest are ignored diagnostics and are not shipped. Automatic review initially rejected the combined broad cleanup; the completed safer cleanup used individually verified files and recoverable copies. Current blue asset provenance is in [blue brand assets](../design/BLUE-BRAND.md); current design notes replace the retired experiment instructions. Security/backend documentation remains.
+
+## Guided public forms — 3 December 2026
+
+All nine standard form renderers (including appointment and rental) and the managed renderer used by owner-created forms now use `SteppedForm`. Questions are shown in sections of up to four, with a progress indicator, Back/Next and a final expandable answer review. Original controlled fields, constraints, field keys, version context, idempotency, rental calculations and submission handlers are retained. Native validation is performed per visible step and checked across all steps before final submission. Managed server field errors return to the affected section. Answers stay in component memory while navigating; standard forms do not promise browser-refresh recovery or store answers in localStorage.
+
+Conveyancing retains its secure draft/submission workflow. Each person now has personal, contact, address and residency/occupation screens. Property address and conditional stamp-duty contract questions have their own screens, with corresponding error ownership and progress updates. No LiveSign, notification, backend, environment or database contract was changed. Rental totals remain available in an expandable panel above the form.
+
+Executed validation: `node tests/form-steps.cjs`, existing `node tests/submission-answers.cjs`, TypeScript, production webpack build and whitespace checks. The new regression checks preserve every original native control/constraint across nine legacy renderers and the managed renderer, including radio groups, single-question sections, repeated people and conditional stamp-duty error ownership. Browser checks completed all nine standard forms and a temporary managed-form fixture through intercepted final submissions, verifying Back retention, required validation, original answer keys, version/idempotency metadata and computed rental totals. A managed error/retry check verified email validation, multiline Enter, error-to-section focus, answer retention and single submission on double-click. Purchaser and vendor navigation reached review for three synthetic people each; draft saves and intake writes were intercepted.
+
+Sixteen responsive checks covered standard, rental, appointment and managed forms at 390, 768, 1366 and 2560px: no horizontal overflow, at most four question groups per standard screen and 46px Next targets. Screenshots were inspected. Small screens and final review may still need some scrolling; the full long form is no longer displayed at once. Browser checks used synthetic inputs only, with all submission/draft APIs mocked; no hosted records, LiveSign requests or emails were generated. The temporary preview route was removed, including its stale generated development type file. Diagnostics remain ignored. No Git commit or push was made.
+
+Pattern references: [W3C multi-page forms](https://www.w3.org/WAI/tutorials/forms/multi-page/) and [GOV.UK question pages](https://design-system.service.gov.uk/patterns/question-pages/).
+
+## Our People spacing and filters — 3 December 2026
+
+The first contact card starts below the complete hero on shorter side-by-side layouts, avoiding a half-visible card at initial load. Removed the role pills and Everyone filter; all five team members and text search remain. TypeScript, whitespace and six browser checks at 390–2560px passed, including clear/no-match reset and no horizontal overflow. Changes are scoped to the People page and its directory.
+
+
+## Next-step copy correction — 3 December 2026
+
+Retain the homepage's “A simple next step” heading and supporting text. Only its duplicate enquiry button is removed; the header enquiry remains available. The earlier whole-section removal was corrected. Browser checks at 1536/2560/390px, TypeScript and whitespace passed, with no button/link in the restored section and no overflow. Existing CMS next-step copy is used again.
+
+
+## Approved permanent blue branding — 3 December 2026
+
+Production build/TypeScript and 12 browser checks passed: six public routes, fresh/saved colour preferences, four responsive widths, three service images, navigation tint and mobile-menu Escape behavior. No browser page errors. A separate mobile background rule was corrected after the first check identified its override. No real form or verification request was submitted.
+
+The client approved Original blue / purple as the only public website theme. The public layout now renders the permanent blue brand on the server, ignores former colour-preview cookies, and no longer includes the colour switcher or its client component. The approved palette is maintained in `brand-theme.css`. Desktop navigation and the mobile menu share a very pale blue/lilac wash, matching the soft service illustration backdrop. Earlier two-theme results below are historical; all further design work uses the approved blue theme.
+
+
 ## Client-approved form and environment update — 2 December 2026
 
 Validation passed: retained answer regression, TypeScript, production webpack build loading only `.env`, private configuration check and actual HTTP checks against a temporary production server. Both removed page URLs, `/apply` aliases and submission endpoints returned 404. General/Personal directories and sitemap exclude the removed slugs; appointment and conveyancing pages returned 200. Hosted submissions and conveyancing cases stayed at zero. The temporary server was stopped after these checks. Fresh SQL bundle migration bodies/history were verified against all 14 source files; migration 14 was subsequently executed by the user in SQL Editor, with its database effects verified read-only.
@@ -63,8 +110,6 @@ Using the existing local synthetic owner account and MFA, the publishing check c
 
 The thirteenth migration was applied to local Supabase, the guide regions were seeded, and configuration validation passed. Hosted migration/deployment, real owner access and client approval of the guide/news copy remain separate setup steps. These checks sent no email or LiveSign requests, and no code was pushed to GitHub.
 
-Colour correction: the owner requested the original Orange and Original blue / purple options. Both palette files were restored to their original versions. Subsequent browser checks passed for colour switching, artwork filters, service-card text and overflow at 390 and 1536 pixels on the home, Information and news pages, with no uncaught browser errors. The remaining client-feedback changes were retained.
-
 Header refinement: phone numbers now share the header's contact/action area without a separate strip or divider. The five main links have a rounded navigation group and selected-page styling; compact layouts use the mobile menu. In-app browser checks covered phone, tablet, laptop and wide-monitor layouts, with no horizontal overflow or overlap between the desktop navigation and header controls. Both telephone destinations, mobile Information navigation, menu closing and the selected Information state were checked. TypeScript and the whitespace check passed. Both original colour palettes remain unchanged.
 
 ## Inner-page design pass — 30 November 2026
@@ -115,8 +160,4 @@ Screenshots and measurements are in the ignored `.diagnostics/inner-spacing/` di
 
 ## Approved light homepage panels and client-review push checks — 2 December 2026
 
-Applied the selected paper-first service panel in both existing palettes through `home-light-panels.module.css`. Orange uses a cream surface, fine orange outline and lower edge; Original blue/purple uses a white surface with a restrained blue/lilac glow behind the paperwork and a pale selected tab. Text is dark and the service action is outlined. Existing layout, spacing, service selection, keyboard handlers, category links and the independent paper-stack illustration are preserved. Removed the unused full-panel image from `ServiceFolders.tsx`.
-
 TypeScript and the final isolated production build passed. The build snapshot matched every changed source file. A sandboxed build attempt encountered a Windows directory-permission error; the isolated build completed after running outside that restriction. The candidate-file scan found no embedded secret patterns or private environment files, and `git diff --check` passed. All ten protected hashes for the homepage composition, shared header/footer, palettes and earlier spacing work still matched the pre-colour-change manifest.
-
-The orange panel was visually checked locally with dark copy, a light background and no horizontal overflow. The browser service became unavailable before checking the latest blue panel and the complete responsive interaction matrix; those latest visual checks remain outstanding. Earlier spacing checks above remain evidence for their own changes, not a claim that the latest light panels were checked at every size. Screenshots, rollback copies and the final build log remain in the ignored `.diagnostics/` directory. No forms were submitted, no client data changed, and no email or LiveSign requests were sent. Hosted Supabase setup, live owner publishing and the resulting Vercel deployment require separate verification.

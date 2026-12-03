@@ -45,9 +45,10 @@ export const PeopleStep: React.FC<PeopleStepProps> = ({
   const id = (field: string) => `${party.id}-${field}`;
   const update = (field: keyof PartyFormData) => (value: string) => onUpdateParty(index, field, value);
   const previousName = previous ? (partyDisplayName(previous) || `${role} ${index}`) : '';
-  if (screen === 'details') {
+  if (screen === 'details' || screen === 'contact') {
     return (
       <div className="rk-fields">
+        {screen === 'details' && <>
         <TextField
           id={id('firstName')}
           label="First name"
@@ -84,6 +85,8 @@ export const PeopleStep: React.FC<PeopleStepProps> = ({
           error={errors[id('dob')]}
           onChange={update('dob')}
         />
+        </>}
+        {screen === 'contact' && <>
         <PhoneField
           id={id('mobile')}
           label="Phone number"
@@ -99,6 +102,7 @@ export const PeopleStep: React.FC<PeopleStepProps> = ({
           hint="LiveSign sends the identity check link here."
           autoComplete={index === 0 ? 'email' : 'off'}
           value={party.email} error={errors[id('email')]} onChange={update('email')} />
+        </>}
       </div>
     );
   }
@@ -119,7 +123,7 @@ export const PeopleStep: React.FC<PeopleStepProps> = ({
   return (
     <>
       <div className="rk-fields">
-        {previous && party.sameAddressAsPrevious ? (
+        {screen === 'address' && (previous && party.sameAddressAsPrevious ? (
           <div className="rk-field rk-wide">
             <div className="rk-field-top">
               <p className="rk-field-label">Current address</p>
@@ -137,7 +141,8 @@ export const PeopleStep: React.FC<PeopleStepProps> = ({
             addressAside={sameAddress}
             onChange={patch => onAddressChange(index, patch)}
           />
-        )}
+        ))}
+        {screen === 'identity' && <>
         <SelectField
           id={id('residencyStatus')}
           label="Residency status"
@@ -149,6 +154,7 @@ export const PeopleStep: React.FC<PeopleStepProps> = ({
         />
         <TextField id={id('occupation')} label="Occupation" required autoComplete="off"
           value={party.occupation} error={errors[id('occupation')]} onChange={update('occupation')} />
+        </>}
       </div>
     </>
   );

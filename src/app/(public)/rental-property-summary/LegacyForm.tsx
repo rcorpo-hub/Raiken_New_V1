@@ -1,4 +1,5 @@
 'use client';
+import SteppedForm from '@/components/public/SteppedForm';
 import { useFormSubmit } from '@/lib/workspace/submit-form';
 import { getApplicant } from '@/lib/workspace/applicant';
 
@@ -163,7 +164,9 @@ export default function RentalPropertySummaryPage() {
           </p>
         </div>
 
-        {/* Live Calculation Cards */}
+        {/* Totals remain available without pushing the questions down the page. */}
+        <details className="guided-rental-totals">
+          <summary>View your rental totals</summary>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
           <div className="bg-white border border-gray-200 rounded-xl p-5 shadow-xs">
             <div className="flex items-center justify-between text-gray-500 mb-1">
@@ -201,6 +204,8 @@ export default function RentalPropertySummaryPage() {
           </div>
         </div>
 
+        </details>
+
         <div className="bg-white border border-gray-200 rounded-2xl p-8 sm:p-10 shadow-xs">
           {status === 'success' ? (
             <div className="text-center py-10">
@@ -228,7 +233,7 @@ export default function RentalPropertySummaryPage() {
               </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-8">
+            <SteppedForm onSubmit={handleSubmit} className="space-y-8">
               {status === 'error' && (
                 <div className="p-4 rounded-lg bg-rose-50 border border-rose-200 flex items-center gap-3 text-rose-700 text-sm">
                   <AlertCircle className="w-5 h-5 shrink-0" />
@@ -618,7 +623,7 @@ export default function RentalPropertySummaryPage() {
                   {status === 'submitting' ? 'Submitting Schedule...' : 'Submit Rental Summary'}
                 </button>
               </div>
-            </form>
+            </SteppedForm>
           )}
         </div>
       </div>

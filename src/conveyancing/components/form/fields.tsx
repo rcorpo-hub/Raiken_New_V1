@@ -404,26 +404,6 @@ export const Notice: React.FC<{
   </div>
 );
 
-// ─── Progress: "1 of 4 · Your details" over a bar ────────────────────────────
-/**
- * `progress` (0–1) fills the bar by screens done; without it the bar fills by step.
- * `aside` sits on the same line as the step count (the matter summary), saving a row.
- */
-export const Stepper: React.FC<{ steps: string[]; current: number; progress?: number; aside?: React.ReactNode }> = ({ steps, current, progress, aside }) => {
-  const pct = Math.round((progress ?? (current + 1) / steps.length) * 100);
-  return (
-    <div className="rk-progress">
-      <div className="rk-progress-row">
-        <p><strong>{current + 1} of {steps.length}</strong> · {steps[current]}</p>
-        {aside}
-      </div>
-      <div className="rk-track" role="progressbar" aria-label="Form progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
-        <div className="rk-fill" style={{ width: `${pct}%` }} />
-      </div>
-    </div>
-  );
-};
-
 // ─── Error summary ───────────────────────────────────────────────────────────
 export const ErrorSummary: React.FC<{
   errors: Record<string, string>;

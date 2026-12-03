@@ -14,7 +14,7 @@ The current private credentials are in `.env` in this checkout. That file is ign
 
 For a new environment, use `example.env` as a variable-name template. Required settings include the matching Supabase project URL and public key, a server-only service-role/secret key, the existing encryption key for that database, and the exact application and public site origins. Never expose a server secret through a `NEXT_PUBLIC_` variable.
 
-For localhost development, use the same `.env` and temporarily set `NEXT_PUBLIC_APP_URL=http://localhost:3000`; keep it at the intended HTTPS application origin for live integration/deployment checks. Actions use the hosted project, so choose test data deliberately. Run `pnpm dev` after configuring the origin. Do not create another env file or replace the saved encryption key.
+For local development or a local production preview, use the same private `.env` with `NEXT_PUBLIC_APP_URL=http://127.0.0.1:3000` and open exactly `http://127.0.0.1:3000`. The scheme, hostname and port must match: `localhost` is a different origin from `127.0.0.1`. If you prefer `localhost`, change the setting and browser URL together. Keep `NEXT_PUBLIC_SITE_URL` at the public canonical website URL. Set the actual HTTPS application origin separately in Vercel. Restart development after an origin change; rebuild before `pnpm start`, because the public app URL is included at build time. Actions use the hosted project, so choose test data deliberately. Do not create another env file or replace the saved encryption key.
 
 ## Existing project: apply the two-form removal
 
@@ -55,6 +55,6 @@ The answer-rendering regression test needs no database, accounts, browser downlo
 
 ## Content publishing and remaining launch work
 
-Website content supports draft/publish wording, team/contact/footer regions, static Information guides and blog/news posts with Taxation/Conveyancing topics and optional monthly editions. Save draft remains private; Publish updates the public page/listing. Both presentation colour options remain available.
+Website content supports draft/publish wording, team/contact/footer regions, static Information guides and blog/news posts with Taxation/Conveyancing topics and optional monthly editions. Save draft remains private; Publish updates the public page/listing. The client-approved Original blue / purple theme is permanent; Only the approved blue/purple brand is supported.
 
 Before real client intake, verify backup/encryption-key recovery and owner recovery, approve legal/retention wording and decide on any legacy import. A quarantine scanning pipeline is still needed for real attachments. The managed form editor does not implement all conditional/repeatable/signature/calculation/upload behaviors of the dedicated legacy forms. Appointment requests do not reserve calendar slots. See the handover and conveyancing guide for integration delivery/scheduler acceptance.

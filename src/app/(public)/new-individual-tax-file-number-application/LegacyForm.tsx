@@ -1,4 +1,5 @@
 'use client';
+import SteppedForm from '@/components/public/SteppedForm';
 import { useFormSubmit } from '@/lib/workspace/submit-form';
 import { getApplicant } from '@/lib/workspace/applicant';
 
@@ -101,7 +102,7 @@ export default function NewIndividualTaxFileNumberApplicationPage() {
               </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <SteppedForm onSubmit={handleSubmit} className="space-y-6">
               {status === 'error' && (
                 <div className="p-4 rounded-lg bg-rose-50 border border-rose-200 flex items-center gap-3 text-rose-800 text-sm">
                   <AlertCircle className="w-5 h-5 shrink-0 text-rose-600" />
@@ -378,7 +379,7 @@ export default function NewIndividualTaxFileNumberApplicationPage() {
                   {status === 'submitting' ? 'Submitting Form...' : 'Submit Form'}
                 </button>
               </div>
-            </form>
+            </SteppedForm>
           )}
         </div>
       </div>

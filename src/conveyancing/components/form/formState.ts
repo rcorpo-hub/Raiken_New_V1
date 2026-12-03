@@ -15,16 +15,6 @@ export function stepsFor(role: ConveyancingRole): StepKey[] {
     : ['start', 'people', 'property', 'review'];
 }
 
-export function stepTitle(key: StepKey, _role: ConveyancingRole): string {
-  switch (key) {
-    case 'start': return 'Start';
-    case 'people': return 'Your details';
-    case 'property': return 'Property details';
-    case 'stampDuty': return 'Stamp duty';
-    case 'review': return 'Review';
-  }
-}
-
 // ─── Defaults ────────────────────────────────────────────────────────────────
 export function newPartyId(): string {
   return `p_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;

@@ -1,0 +1,58 @@
+.public-site .guided-form { scroll-margin-top: 20px; display: block; }
+.public-site .guided-form > * { margin-top: 0; }
+.guided-form [hidden] { display: none !important; }
+.guided-form-header { margin-bottom: 22px; }
+.public-site .guided-form-header h2 { font-size:clamp(25px,3vw,34px); line-height:1.15; margin:0 0 8px; }
+.guided-form-header h2:focus { outline:none; }
+.guided-form-header > p:last-child { font-size:14px; line-height:1.5; color:#53616b; margin:0; }
+.guided-form-step { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 24px; }
+.guided-form-question { min-width:0; }
+.guided-form-question:has(textarea), .guided-form-question:has(input[type=radio]) { grid-column:1/-1; }
+.public-site .guided-form-question label { font-size:13px; line-height:1.5; margin-bottom:6px; }
+.public-site .guided-form-question input:not([type=radio]):not([type=checkbox]), .public-site .guided-form-question select, .public-site .guided-form-question textarea { width:100%; font-size:15px; background:#fff; min-height:44px; }
+.public-site .guided-form-question textarea { height:84px; min-height:84px; resize:vertical; }
+.guided-form-question > p { margin-bottom:12px; }
+.guided-form-navigation { display:flex; flex-wrap:wrap; align-items:center; gap:16px; border-top:1px solid #dce6ec; margin-top:24px !important; padding-top:18px; }
+.guided-form-navigation > button { min-height:46px; display:inline-flex; align-items:center; justify-content:center; gap:10px; border-radius:6px; font-size:15px; padding:10px 20px; cursor:pointer; }
+.guided-form-back { background:white; border:1px solid #b9cbd6; color:#17252d; }
+.guided-form-next { margin-left:auto; border:0; background:var(--brand-gradient); color:white; }
+.guided-form-submit { margin-left:auto; max-width:100%; }
+.guided-form-submit > div { padding:0; border:0; display:flex; flex-wrap:wrap; gap:14px; }
+.public-site .guided-form-note { margin:16px 0 0; font-size:12px; line-height:1.5; color:#66737a; }
+.guided-form-review details { border:1px solid #dce6ec; border-radius:7px; margin-bottom:10px; background:#fff; }
+.guided-form-review summary { cursor:pointer; padding:14px 16px; display:flex; gap:10px; align-items:center; font-size:15px; font-weight:600; }
+.guided-form-review summary::after { content:'+'; margin-left:auto; }
+.guided-form-review details[open] summary::after { content:'−'; }
+.guided-form-review dl { padding:0 16px; margin:0; }
+.guided-form-review dl > div { padding:10px 0; border-top:1px solid #edf1f5; display:grid; grid-template-columns:1fr 1.5fr; gap:16px; font-size:14px; }
+.guided-form-review dt { color:#53616b; }
+.guided-form-review dd { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }
+.guided-form-review details > button { margin:10px 16px 16px; display:flex; align-items:center; gap:8px; background:none; border:0; color:var(--brand-accent-dark); font-size:14px; cursor:pointer; text-decoration:underline; }
+.site-main > :not(.new-page):has(.guided-form) { padding-top:18px; padding-bottom:40px; }
+.site-main > :not(.new-page):has(.guided-form) > [class*="max-w-"] { max-width:980px; }
+.site-main > :not(.new-page):has(.guided-form) .text-center:has(> h1) { min-height:0; background-image:none; padding:0 0 16px; margin-bottom:20px; }
+.site-main > :not(.new-page):has(.guided-form) .text-center:has(> h1) h1 { font-size:clamp(27px,3.2vw,42px); padding-bottom:4px; margin-bottom:8px; }
+.site-main > :not(.new-page):has(.guided-form) .text-center:has(> h1) p { font-size:14px; max-width:720px; }
+.site-main > :not(.new-page):has(.guided-form) a[href="/forms"] { margin-bottom:16px; }
+.site-main > :not(.new-page) :is(div,section):has(> .guided-form) { padding:24px 30px; }
+.managed-form-page:has(.guided-form) .page-intro { padding:18px 0; margin-bottom:20px; }
+.managed-form-page:has(.guided-form) .page-intro h1 { font-size:clamp(30px,3.5vw,44px); }
+.managed-form-page:has(.guided-form) .page-intro > h1 { margin:8px 0 10px; }
+.managed-form-page:has(.guided-form) .page-intro > p { font-size:14px; line-height:1.5; margin:0; }
+.managed-form-page:has(.guided-form) .page-intro > .eyebrow { font-size:10px; }
+.managed-form-page:has(.guided-form) { max-width:980px; }
+.guided-form .managed-field label, .guided-form .guided-form-question > label { display:block; }
+.guided-form .managed-checkbox { display:flex !important; gap:10px; align-items:start; }
+.guided-form .managed-checkbox input { width:auto; }
+.guided-rental-totals { margin:0 0 16px; border:1px solid #dce6ec; border-radius:7px; background:#fff; padding:12px 16px; }
+.guided-rental-totals > summary { cursor:pointer; font-size:14px; color:var(--brand-accent-dark); }
+.guided-rental-totals[open] > summary { margin-bottom:16px; }
+.guided-rental-totals > div { margin-bottom:0; }
+@media(max-width:600px) {
+ .guided-form-step { grid-template-columns:1fr; gap:15px; }
+ .site-main > :not(.new-page) :is(div,section):has(> .guided-form) { padding:20px 18px; }
+ .guided-form-navigation { gap:10px; }
+ .guided-form-submit { flex:1; }
+ .guided-form-submit button { width:100%; white-space:normal; }
+ .guided-form-review dl > div { grid-template-columns:1fr; gap:4px; }
+}

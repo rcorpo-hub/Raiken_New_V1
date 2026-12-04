@@ -10,7 +10,6 @@ interface SubmissionSuccessProps {
 
 export const SubmissionSuccess: React.FC<SubmissionSuccessProps> = ({ response, formData, onStartAnother }) => {
   const email = response.clientEmail || formData.parties[0]?.email;
-  const several = formData.parties.length > 1;
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => { headingRef.current?.focus(); }, []);
@@ -25,10 +24,6 @@ export const SubmissionSuccess: React.FC<SubmissionSuccessProps> = ({ response, 
       </p>
 
       <dl className="rk-reference-card">
-        <div>
-          <dt>Your reference</dt>
-          <dd className="rk-reference">{response.matterReference}</dd>
-        </div>
         {email && (
           <div>
             <dt>Confirmation email</dt>
@@ -61,7 +56,7 @@ export const SubmissionSuccess: React.FC<SubmissionSuccessProps> = ({ response, 
             <li className="rk-step-item">
               <span className="rk-step-num" aria-hidden="true">3</span>
               <div className="rk-step-content">
-                <strong>We'll email you once you're verified.</strong> Keep your reference if you call us.
+                <strong>Follow the instructions in LiveSign.</strong> Our team will guide you through the next steps.
               </div>
             </li>
           </ol>

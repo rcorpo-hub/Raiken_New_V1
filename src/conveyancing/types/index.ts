@@ -124,7 +124,6 @@ export interface IntakeSubmissionPayload {
 
 export interface SubmissionResponse {
   success: boolean;
-  matterReference: string;
   intakeId?: string;
   emailDispatched: boolean;
   /** Always 'unverified' at submission; changes once LiveSign verifies each person. */

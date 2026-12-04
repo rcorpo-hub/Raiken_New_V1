@@ -15,14 +15,14 @@
 .guideContents a {display:flex;align-items:center;gap:9px;min-height:38px;font-size:13px;line-height:1.5;}
 .guideContents a span {font-size:10px;color:var(--brand-accent-dark);}
 .guideContents a:hover {color:var(--brand-accent-dark);text-decoration:underline;text-underline-offset:4px;}
-.guideSections {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(32px,5vw,72px);}
+.guideSections {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(32px,5vw,72px);row-gap:16px;}
 .guideSection {min-width:0;padding:28px 0;border-bottom:1px solid var(--inner-border);}
 .guideSection h2 {margin:0 0 16px;font-size:clamp(28px,2.5vw,36px);line-height:1.18;letter-spacing:-.025em;scroll-margin-top:28px;}
 .guideSection p {max-width:66ch;margin:0 0 16px;font-size:17px;line-height:1.8;overflow-wrap:anywhere;}
 .guideSection > :last-child {margin-bottom:0;}
 .guideSections > :only-child {grid-column:1/-1;}
 .guideSection > p:only-child {max-width:72ch;}
-.guideFooter {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);padding-top:32px;align-items:start;}
+.guideFooter {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);padding-top:48px;align-items:start;}
 .guide:global(.creative-inner) .guideFooter :global(.reading-resources) {margin:0;padding:0;border:0;}
 .guide:global(.creative-inner) .guideFooter :global(.reading-resources h2) {font-size:30px;margin-bottom:12px;}
 .guide:global(.creative-inner) .guideFooter :global(.reading-resources .inner-eyebrow) {margin-bottom:12px;}
@@ -148,7 +148,7 @@
   .guideSections,.guideFooter {grid-template-columns:1fr;}
   .guideSection {padding-block:24px;}
   .guideSection h2 {font-size:30px;margin-bottom:14px;}
-  .guideFooter {padding-top:26px;}
+  .guideFooter {padding-top:38px;}
   .guide:global(.creative-inner) .guideFooter :global(.reading-next > div) {display:flex;}
   .library:global(.creative-inner) :global(.inner-section-heading h2) {font-size:36px;}
   .library:global(.creative-inner) :global(.library-topic-grid) {grid-template-columns:1fr;}

@@ -2,6 +2,7 @@ import {createClient} from '@supabase/supabase-js';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
+import {formStorageOptions} from './lib/storage-options.mjs';
 const require=createRequire(import.meta.url);
 const ts=require('typescript');
 const source=readFileSync(new URL('../src/lib/workspace/content-definitions.ts',import.meta.url),'utf8');
@@ -43,7 +44,11 @@ for(const post of posts){
  pages++;
 }
 for(const id of ['quarantine-uploads','verified-documents']){
- const {error}=await db.storage.createBucket(id,{public:false,fileSizeLimit:4194304,allowedMimeTypes:['application/pdf','image/jpeg','image/png']});
- if(error&&!error.message.toLowerCase().includes('already exists'))throw error;
+ const {error}=await db.storage.createBucket(id,formStorageOptions);
+ if(error){
+  if(!error.message.toLowerCase().includes('already exists'))throw new Error('Private document storage could not be created.');
+  const updated=await db.storage.updateBucket(id,formStorageOptions);
+  if(updated.error)throw new Error('Private document storage settings could not be verified.');
+ }
 }
 console.log(`Workspace initialized: ${forms} form registrations, ${pages} editable content regions, private document buckets. No accounts or submissions created.`);

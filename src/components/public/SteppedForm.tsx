@@ -3,6 +3,7 @@
 import {useEffect, useId, useRef, useState, type FormEvent, type FormHTMLAttributes} from 'react';
 import {ArrowLeft, ArrowRight, Check} from 'lucide-react';
 import {buildFormSteps} from '@/lib/workspace/form-steps';
+import FormCompletionTime from './FormCompletionTime';
 
 type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 type Answer = {label: string; value: string};
@@ -70,8 +71,14 @@ export default function SteppedForm({children, className = '', onSubmit, errorFi
       label?.querySelectorAll('input,select,textarea').forEach(control => control.remove());
       const value = inputs.filter(input => input.type !== 'radio' || (input as HTMLInputElement).checked).map(input => {
         if (input.type === 'checkbox') return (input as HTMLInputElement).checked ? 'Yes' : 'No';
+        if (input.type === 'file') {
+          const files = Array.from((input as HTMLInputElement).files || []);
+          return files.map(f => f.name).join(', ');
+        }
         if (input instanceof HTMLSelectElement) return input.value ? input.selectedOptions[0]?.textContent || input.value : '';
         if (input.type === 'radio') return input.closest('label')?.textContent?.trim() || input.value;
+        if (input.value.startsWith('data:image/png;base64,')) return 'Drawn signature provided';
+        if (input.value.startsWith('typed:')) return `Typed signature: ${input.value.slice(6).trim()}`;
         return input.value;
       }).filter(Boolean).join(', ');
       return {label: label?.textContent?.trim().replace(/\s+/g, ' ') || inputs[0]?.name || 'Answer', value: value || 'Not provided'};
@@ -104,6 +111,7 @@ export default function SteppedForm({children, className = '', onSubmit, errorFi
     }
   }}>
     <header className="guided-form-header">
+      {current === 0 && <FormCompletionTime/>}
       <h2 ref={heading} tabIndex={-1}>{isReview ? 'Check your answers' : steps[current]?.title}</h2>
       <p>{isReview ? 'Check each section before sending. You can still change your answers.' : 'Complete this section to continue. You can go back at any time.'}</p>
     </header>

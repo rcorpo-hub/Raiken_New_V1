@@ -3,7 +3,7 @@ import type {ClientIntakeFormData} from '@/conveyancing/types';
 import {clearHiddenStampDutyAnswers,validateDeclaration,validatePartyDetails,validatePartyAddress,validateProperty,validateStampDuty} from '@/conveyancing/utils/validation';
 const text=z.string().max(500),short=z.string().max(200),emptyFiles=z.array(z.never()).max(0),yesNo=z.enum(['','Yes','No']);
 const party=z.object({
- id:z.string().regex(/^[a-zA-Z0-9_-]{1,80}$/),isSingleName:z.boolean().optional(),firstName:short,middleName:short,lastName:short,dob:z.string().max(10),email:z.string().max(254),mobile:z.string().max(40),phoneCountryCode:z.string().regex(/^\+\d{1,4}$/),
+ id:z.string().regex(/^[a-zA-Z0-9_-]{1,80}$/),isSingleName:z.boolean().optional(),firstName:short,middleName:short,lastName:short,dob:z.string().max(10),email:z.string().max(254),mobile:z.string().max(40),phoneCountryCode:z.literal('+61'),
  addressLine1:text,addressLine2:text,suburb:short,state:short,postcode:z.string().max(16),country:short,residencyStatus:z.enum(['','Australian Citizen','Permanent Resident','Temporary Resident']),occupation:short,sameAddressAsPrevious:z.boolean(),idDocuments:emptyFiles,
 });
 export const formDataSchema=z.object({

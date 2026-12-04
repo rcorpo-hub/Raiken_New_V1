@@ -5,6 +5,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Search } from 'lucide-react';
 import PaperPageIntro from './PaperPageIntro';
+import FormCompletionTime from './FormCompletionTime';
 import { FORM_GROUPS, FORM_SERVICES, type FormService } from './form-services';
 
 interface FormDef {
@@ -20,7 +21,7 @@ function FormLinks({ forms }: { forms: FormDef[] }) {
     <div className="form-links">
       {forms.map(form => (
         <Link key={form.id} href={form.href}>
-          <span><strong>{form.title.replace(/\s*\(Form \d+\)/, '')}</strong><small>{form.description}</small></span>
+          <span><strong>{form.title.replace(/\s*\(Form \d+\)/, '')}</strong><small>{form.description}</small><FormCompletionTime/></span>
           <ArrowRight size={23} aria-hidden="true" className="shrink-0" />
         </Link>
       ))}

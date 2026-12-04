@@ -1,4 +1,5 @@
 'use client';
+import FormCompletionTime from '@/components/public/FormCompletionTime';
 
 import React, { useState } from 'react';
 import { Phone, CheckCircle2, AlertCircle, Clock, ShieldCheck } from 'lucide-react';
@@ -73,6 +74,7 @@ export default function CallNowPage() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
+              <FormCompletionTime/>
               <div>
                 <label className="block text-xs font-bold uppercase text-gray-700 mb-1">
                   Full Name <span className="text-red-500">*</span>
@@ -80,6 +82,7 @@ export default function CallNowPage() {
                 <input
                   type="text"
                   required
+                  maxLength={200}
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="e.g. Michael Taylor"
@@ -94,6 +97,9 @@ export default function CallNowPage() {
                 <input
                   type="tel"
                   required
+                  minLength={6}
+                  maxLength={30}
+                  pattern="[+()0-9\s.\-]{5,30}"
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                   placeholder="0400 000 000"

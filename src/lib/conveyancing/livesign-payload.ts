@@ -79,8 +79,8 @@ export function buildEnvelopePayload(intake: { matterReference: string; role: st
   const envelope: Record<string, any> = {
     partnerId: opts.partnerId || ZERO_GUID,
     partnerReference: intake.matterReference,
-    name: `${isPurchase ? 'Purchase' : 'Sale'}: ${propertyAddress || 'Property'} (${intake.matterReference})`.slice(0, 200),
-    description: `Client intake ${intake.matterReference} — identity verification and AML check`,
+    name: `${isPurchase ? 'Purchase' : 'Sale'}: ${propertyAddress || 'Property'}`.slice(0, 200),
+    description: 'Client intake — identity verification and AML check',
     liveSignVerifyProductId: opts.voiProductId ?? undefined,
     payMethod: 'AccountHolderPays',
     notificationType: 'Email',

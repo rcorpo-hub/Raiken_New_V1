@@ -14,6 +14,7 @@ function controls(node: ReactNode): Element[] {
     if (!isValidElement(child)) return [];
     const element = child as Element;
     if (['input', 'select', 'textarea'].includes(String(element.type))) return element.props.type === 'hidden' ? [] : [element];
+    if (typeof element.type === 'function' && (element.type as {isFormQuestion?: boolean}).isFormQuestion) return [element];
     return controls(element.props.children);
   });
 }

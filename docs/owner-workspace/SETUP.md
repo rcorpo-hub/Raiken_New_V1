@@ -1,4 +1,22 @@
+> **LiveSign update — 4 December 2026:** Staff now record identity/AML results
+> manually. No callback URL/webhook secret or automatic verification polling is
+> used. Apply the manual-status migration and follow [Conveyancing setup](CONVEYANCING.md)
+> instead of older callback/polling instructions below. Keep the disabled override
+> while preparing real credentials; no real LiveSign test has been run.
+
 # Owner workspace setup
+
+Clarification, 4 December 2026: the combined Supabase project is temporary for
+development/testing. Final client Supabase ownership and official email setup are
+still pending. Earlier “owner project” wording identifies the shared quote project
+used for the integration; it does not establish final production ownership.
+
+For the completed shared owner-project migration and quote lead dashboard, follow
+[Shared quote and main website](LEAD-TRACKING.md). The main checkout now uses the
+owner project, and its personal Supabase credentials have been removed. Required
+schema, forms, content and private storage checks pass. First-owner login setup,
+hosted deployment and end-to-end acceptance remain. The older hosted-state notes
+below describe the former personal development project.
 
 Updated 2 December 2026. The application uses hosted Supabase. Its former laptop-only Docker database, synthetic accounts, integration fixtures and preview launcher have been removed. No Docker service is needed for the current setup.
 

@@ -1,114 +1,127 @@
 # Unified conveyancing form and LiveSign setup
 
-Implemented locally. No GitHub push or deployment was requested.
-Reference: [rcorpo-hub/conveyancing-form](https://github.com/rcorpo-hub/conveyancing-form/tree/5392d09).
+## Current workflow — 4 December 2026
 
-## Behaviour
+The combined purchaser/vendor form runs directly inside the main website. It saves
+all submitted answers and signatures encrypted in Supabase and creates one durable
+LiveSign send job. One LiveSign customer is created for each person on the form.
+Phone dial code is fixed to Australia (+61), including server-side validation.
 
-- /nc is the combined individual purchaser/vendor form: up to six people,
-  conditional questions, review, drawn/uploaded signature and receipt.
-- Company / Trust retains the contact-the-firm instruction. There is no office
-  selector; submissions retain the existing internal Adelaide assignment.
-- /nc/i-am-purchaser and /nc/i-am-vendor return 404, without redirects.
-  The older Buyer, Vendor Sales and Residential Property forms are now retired as part of the earlier approved menu (now ten forms after the two Personal form removals). The owner approved deletion of the synthetic local records.
-- Answers and drafts are encrypted in Supabase. Drafts have an unguessable
-  HttpOnly cookie, expire after 24 hours and are cleared on submission. No
-  personal data is stored in localStorage or tracking cookies.
-- The current reference UI collects a signature image, not separate ID or
-  source-of-funds attachments. Identity evidence is collected through LiveSign.
-  Signatures are normalised to bounded PNG images and encrypted with answers.
-  This does not introduce an unscanned identity-document upload endpoint.
-- LiveSign mapping preserves one envelope per matter, one customer per person,
-  AccountHolderPays, email invitation, AMLWithVoi, PEP and AML fields.
-  Create/start follows the supplied integration. Website code does not collect
-  payment or approve matters. Billing timing and account-specific approvals
-  must be confirmed inside LiveSign.
-- The dashboard shows completed answers, signature, per-person identity results,
-  provider matter status, separate AML status/risk and last successful sync.
-  Staff review notes/statuses are internal and do not change provider results.
-- Answer correction is disabled for all submissions in UI, API and database RPC.
-  Historical corrections stay readable. Ordinary CMS/form editing remains;
-  this dedicated workflow's essential verification questions are protected.
+The customer receives one Raikan submission-success receipt. LiveSign sends its
+own identity link. Our worker does not send customer "sent to LiveSign" or
+"verified" emails. Existing queued customer status emails are retired. Receipt
+claims prevent repeated/concurrent form retries from sending another receipt;
+an uncertain SMTP attempt is not blindly repeated. Office notifications are kept.
 
-## Database and processing
+The API create/start flow follows the supplied reference. Dhruvil confirmed the
+account's separate operational process: customer provides identity data, account
+holder approves in the LiveSign portal, then verification proceeds and successful
+verification is charged. Website code does not add another approval/payment step.
 
-Apply all fourteen migrations through 20261202000000_remove_two_personal_forms.sql in order.
-It registers conveyancing-intake, archives the two retired forms, and adds
-shared sessions, cases, people, jobs and event tables. There is no table per
-submission. Existing submissions remain intact. Run the existing seed after
-migrations; it skips retired and dedicated forms.
+## Manual dashboard results
 
-Acceptance, people and initial send job commit in one transaction. Session UUIDs
-deduplicate concurrent/repeated submissions. Different answers with the same
-session conflict. Database failures do not produce success receipts.
+Staff check the LiveSign portal and select each person's status in the submission
+page, plus separate AML status/risk and a required note. Saving changes our dashboard
+only. Overall identity status is verified only when every person is verified.
 
-The persisted worker uses row leases and records create/start intent before
-provider calls. Uncertain writes are held for reconciliation. Confirm the existing
-request in LiveSign before considering a resend; never blindly reset a held paid
-request. Recovery after a database failure searches by exact matter reference.
+The authenticated RPC requires submission read/review permission, branch access
+and MFA. Each save checks the case revision, updates people and matter atomically,
+and records the actor, time, note and before/after values in case history/audit.
+A stale editor receives a conflict instead of overwriting another staff update.
+Answers, signatures, provider request IDs and send status are not changed by this.
 
-Private reads require existing MFA, submission permission and office access.
-Webhooks require the configured secret and only wake a job. The worker re-reads
-LiveSign rather than trusting callback verdicts. Identity completion does not
-finalise AML. Polling continues until both are final, with a 30-day stale-work flag.
+There is no automatic verification polling and no callback URL/webhook secret.
+The retired webhook path returns HTTP 410 and performs no work. Old sync jobs are
+completed without provider reads; new sends do not schedule status checking.
+No automatic invalid-contact alert has been added: that reference alert depended
+on LiveSign callbacks, and its inclusion is still a business decision. Staff can
+inspect contact/delivery problems in the LiveSign portal and follow up manually.
 
-Notifications use deduplicated jobs. SMTP acceptance is not proof of inbox
-delivery. Uncertain SMTP sends are held for review; missing configuration is
-visible and retried within bounded limits.
+## LiveSign configuration
 
-## Hosted setup after the new Supabase project is supplied
+Use the existing private .env; never place keys in source or public variables.
 
-1. Apply all migrations, run the seed and finish the existing owner-workspace
-   setup. Use a new production encryption key. Keep local fixtures, credentials
-   and synthetic records out of the hosted project.
-2. Configure the new Supabase URL, public key, server-only service-role/secret
-   key and encryption key privately in .env and Vercel environment
-   settings. Set NEXT_PUBLIC_APP_URL and NEXT_PUBLIC_SITE_URL to the canonical
-   HTTPS origin. Connecting GitHub to Vercel does not create database tables.
-3. Add the existing account's LIVESIGN_API_KEY and LIVESIGN_PARTNER_ID privately.
-   Generate a random LIVESIGN_WEBHOOK_SECRET of at least 32 characters.
-   Defaults retained from the source: LIVESIGN_BASE_URL=https://api.web.live-sign.com,
-   LIVESIGN_PRODUCT_PACKAGE=AMLWithVoi, LIVESIGN_VOI_PRODUCT_ID=1 and
-   LIVESIGN_TIMEZONE=Cen. Australia Standard Time. Change these only to the
-   account's approved configuration. Partner IDs are not guessed from other matters.
-4. Keep LIVESIGN_MODE=disabled and CONVEYANCING_EMAIL_ENABLED=false during setup.
-   Adding credentials or deploying does not automatically enable real sends.
-5. Configure SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM and
-   comma-separated FIRM_EMAIL. This form uses one firm recipient list.
-6. Generate a separate random CRON_SECRET of at least 32 characters. Set up a
-   one-minute authenticated POST to /api/conveyancing/worker with the
-   Authorization header containing Bearer followed by that secret.
-   The optional template supabase/setup/conveyancing-scheduler.sql uses Supabase
-   Cron and Vault. Create its two Vault secrets privately, then execute it in
-   the intended hosted project. It has not been activated locally.
-   [Cron quickstart](https://supabase.com/docs/guides/cron/quickstart),
-   [Vault scheduling pattern](https://supabase.com/docs/guides/functions/schedule-functions).
-7. Check the scheduler reaches the intended deployment and receives the disabled
-   response. Protected Vercel previews need explicitly configured scheduler and
-   callback access. Configure this before accepting real clients.
-8. Requests automatically include the HTTPS callback at
-   /api/conveyancing/livesign/webhook with its secret token. Ensure LiveSign can
-   reach it. Keep callback tokens out of screenshots, logs and handover messages.
-9. After account settings, routing, owner approvals and launch are checked and
-   authorised, enable LIVESIGN_MODE=live and CONVEYANCING_EMAIL_ENABLED=true in
-   the intended environment. Genuine submissions can then create/start requests.
-   No sandbox exists and no real test submission was sent during implementation.
-10. Pushes and deployment require the user's explicit request. Local changes
-    appear in Vercel only after approved code is pushed and deployed. Preview
-    and restored test projects must use their own environments and secrets.
+- LIVESIGN_API_KEY: account API key.
+- LIVESIGN_PARTNER_ID: supplied account Partner ID. If absent, the adapter tries
+  the reference's lookup against recent envelopes; a new/empty account may still
+  require its supplied Partner ID.
+- LIVESIGN_MODE=disabled: explicit setup override. It wins even when keys exist.
+  When ready for an agreed test, set live or remove the disabled override; the
+  presence of the API key then enables the adapter. Do not enable casually while
+  earlier send jobs are waiting.
+- Defaults: production HTTPS LiveSign API, AMLWithVoi, VOI product 1 and
+  Cen. Australia Standard Time. Product and billing settings follow the account.
+- MAIL_TRANSPORT=capture keeps submission notifications out of real inboxes.
+  Configure existing SMTP settings and select smtp when sends are authorised.
+- CONVEYANCING_EMAIL_ENABLED controls the worker's office notifications;
+  FIRM_EMAIL supplies those recipients. Immediate detailed conveyancing office
+  notifications retain the existing admin/admin1/admin2 routing in workspace/mail.
 
-## Verification and limits
+No NEXT_PUBLIC_APP_URL callback requirement and no LIVESIGN_WEBHOOK_SECRET.
+The public website should still use HTTPS for customer data. Neither keys nor
+real provider calls are needed for the offline regression tests.
 
-The local Docker integration suites and their synthetic accounts, records, screenshots and backup artifacts were removed on 2 December 2026 at the user's request. Earlier simulated results are historical evidence only, not commands that can be rerun from this checkout. The retained `pnpm test:answers` regression check runs entirely in memory.
+## Durable sending and recovery
 
-Hosted acceptance must separately confirm draft restoration, two/three-person purchaser and vendor journeys, encrypted receipt visibility, staff access, retries, worker scheduling and callback authentication. Keep LiveSign and outbound email disabled during configuration checks. There is no sandbox; do not submit a real request or enable delivery without explicit authorization. Local simulations never proved provider delivery, billing or owner approval behavior.
+Acceptance and the send job commit in one transaction. Session IDs deduplicate
+submissions. Creating/starting intentions and envelope IDs are saved before later
+steps. Recovery searches exact partnerReference using the original query/take/
+orderBy/orderDesc format. Multiple matches or uncertain starts require review;
+never blindly reset a held request or create another paid envelope.
 
-Standalone historical data has not been imported. Existing question/declaration and stamp-duty wording is retained without claiming legal approval.
+The intake response runs bounded send work after persistence. The existing
+worker endpoint/CRON_SECRET can support send retries and office notifications if
+required; it no longer retrieves verification results. No scheduler was activated
+as part of this change. Automatic status polling is not required for manual entry.
 
-## Participant restoration behavior
+## Database and delivery
 
-The editable setup mounts after its saved draft has loaded. Restored buyer/seller and participant choices initialise together, so a default one-person setup cannot replace a saved group or overwrite newer choices. Failed initial loads display a retry action instead of collecting unsaved answers. Each person's controls have their own component identity, keeping names, dates and addresses separate when navigating between people. Saved-draft requests have bounded timeouts and expose safe save-error messages.
+Apply migrations through 20261204020000_isolated_conveyancing_test.sql. The new
+migration adds staff-update metadata/revision and the protected manual-status RPC;
+it retires pending sync and customer-status email jobs without deleting submissions.
+Historical provider results stay stored; new manual updates are clearly labelled.
+The original retired forms remain retired; other forms are unaffected.
 
-## Runtime database dependency
+The shared Supabase environment remains temporary development/testing. The final
+client account/email ownership is not yet established. No GitHub push, deployment,
+real LiveSign test or email send is implied by these local changes.
 
-The application now uses hosted Supabase. The old automatic Docker preview launcher and laptop-only database have been removed. Configure the intended application environment as described in [SETUP.md](SETUP.md); a localhost preview needs its own explicitly configured hosted connection and localhost application origin. A stopped laptop Docker engine no longer controls the hosted service.
+## Validation
+
+- node tests/conveyancing-workflow.cjs: synthetic provider/worker/mail tests only.
+- node --test tests/quote-tracking.test.mjs: in-memory PostgreSQL migration,
+  permissions/MFA, manual-result transaction/history and existing tracking tests.
+- node tests/form-rules-and-mail.cjs: existing form and email rendering checks.
+- pnpm typecheck and pnpm build: TypeScript and production compilation.
+
+Provider compatibility and inbox delivery still require the separately agreed
+real test. SMTP acceptance alone is not proof of inbox delivery.
+
+## Personal LiveSign test isolation
+
+CONVEYANCING_TEST_MODE=true blocks all website SMTP, skips submission notification
+emails, and disables the unscoped background worker. Intake-triggered send work
+claims only the current submission's jobs. The test acceptance RPC atomically
+sets suppress_notifications on the case; that marker survives retries and keeps
+its customer/office notifications suppressed even after test mode is switched off.
+Other pending submissions are not sent to LiveSign as part of this personal test.
+
+The local test uses the existing supplied form's LiveSign API key and Partner ID,
+not its Supabase/SMTP settings. Once the isolation migration/checks are ready,
+LIVESIGN_MODE=live allows the user's own submit to create/start its request.
+MAIL_TRANSPORT=capture and CONVEYANCING_EMAIL_ENABLED=false stay in place.
+Only the user fills/submits personal test details. No account-level LiveSign
+notification settings are changed; these controls govern our website's mail.
+
+## Internal references and customer wording
+
+Matter references remain in the database, dashboard, office emails and LiveSign
+partnerReference for matching/recovery. They are omitted from the customer success
+page, customer API response, conveyancing receipt subject/body, and the LiveSign
+request name/description used in invitations. Other forms retain their existing
+reference display. The change affects future requests/emails; previously sent
+LiveSign invitations and existing provider requests are not edited or resent.
+
+Dhruvil confirmed receipt of a LiveSign invitation during the personal test on
+4 December 2026. This confirms the request/invitation path; completed identity/AML
+verification and billing have not been independently tested in this session.

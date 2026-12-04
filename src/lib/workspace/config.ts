@@ -8,6 +8,7 @@ export function publicDatabaseConfig() {
 export const workspaceModules = [
   { key: 'overview', label: 'Overview', permission: 'dashboard.read', href: '/admin' },
   { key: 'submissions', label: 'Submissions', permission: 'submissions.read', href: '/admin/submissions' },
+  { key: 'leads', label: 'Leads & follow-up', permission: 'leads.read', href: '/admin/leads' },
   { key: 'customers', label: 'Clients', permission: 'customers.read', href: '/admin/customers' },
   { key: 'appointments', label: 'Appointments', permission: 'bookings.read', href: '/admin/appointments' },
   { key: 'documents', label: 'Documents', permission: 'documents.read', href: '/admin/documents' },

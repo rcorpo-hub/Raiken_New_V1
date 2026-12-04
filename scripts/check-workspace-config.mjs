@@ -1,5 +1,6 @@
 import {createClient} from '@supabase/supabase-js';
 import {readFileSync} from 'node:fs';
+import {formStorageOptions} from './lib/storage-options.mjs';
 const failures=[];const fail=message=>failures.push(message);
 const url=process.env.NEXT_PUBLIC_SUPABASE_URL||'';
 const anon=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||'';
@@ -38,7 +39,11 @@ if(!failures.length){
   if(!grants.length)fail('Owner permission migrations are missing.');
  }
  if(bucketError)fail('Storage settings could not be verified with the server key.');
- else for(const name of ['quarantine-uploads','verified-documents']){const bucket=buckets.find(bucket=>bucket.id===name);if(!bucket||bucket.public)fail(name+' must exist and remain private.');}
+ else for(const name of ['quarantine-uploads','verified-documents']){
+  const bucket=buckets.find(bucket=>bucket.id===name);
+  if(!bucket||bucket.public)fail(name+' must exist and remain private.');
+  else if(Number(bucket.file_size_limit)<formStorageOptions.fileSizeLimit||!formStorageOptions.allowedMimeTypes.every(type=>bucket.allowed_mime_types?.includes(type)))fail(name+' must support the form upload size and file types.');
+ }
  const {data:exposed,error:readError}=await publicDb.from('submissions').select('id').limit(1);
  if(!readError&&exposed?.length)fail('Anonymous submission access is exposed. Stop setup and review database policies.');
  const {error:draftError}=await publicDb.from('content_items').select('draft_blocks').limit(1);

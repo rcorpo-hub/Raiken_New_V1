@@ -9,23 +9,32 @@
     "fields": [
       {
         "key": "officeemail",
-        "label": "Office",
-        "type": "email",
-        "required": false,
-        "options": []
+        "label": "Select Branch Office",
+        "type": "select",
+        "required": true,
+        "options": [
+          {
+            "value": "r@rcorpo.com",
+            "label": "Bhavesh Chaudhari (Adelaide / Brisbane)"
+          },
+          {
+            "value": "office@rcorpo.com",
+            "label": "Jagdishbhai Patel (Adelaide)"
+          }
+        ]
       },
       {
         "key": "first_name",
         "label": "First Name",
         "type": "text",
-        "required": false,
+        "required": true,
         "options": []
       },
       {
         "key": "last_name",
         "label": "Last Name",
         "type": "text",
-        "required": false,
+        "required": true,
         "options": []
       },
       {
@@ -39,111 +48,223 @@
         "key": "Contact_No",
         "label": "Contact No",
         "type": "tel",
-        "required": false,
+        "required": true,
         "options": []
       },
       {
         "key": "email",
-        "label": "email",
+        "label": "Email Address",
         "type": "email",
-        "required": false,
+        "required": true,
         "options": []
       },
       {
         "key": "Refferred_By",
-        "label": "Refferred_by",
+        "label": "Referred By",
         "type": "text",
         "required": false,
         "options": []
       },
       {
         "key": "addressline-1",
-        "label": "icon",
+        "label": "Address Line 1",
         "type": "textarea",
-        "required": false,
+        "required": true,
         "options": []
       },
       {
         "key": "addressline-2",
-        "label": "Referred By",
+        "label": "Address Line 2",
         "type": "textarea",
         "required": false,
         "options": []
       },
       {
         "key": "suburb",
-        "label": "Address Line 1",
-        "type": "text",
-        "required": false,
-        "options": []
-      },
-      {
-        "key": "zipcode",
-        "label": "Address Line 2",
-        "type": "text",
-        "required": false,
-        "options": []
-      },
-      {
-        "key": "state",
         "label": "Suburb",
         "type": "text",
         "required": false,
         "options": []
       },
       {
-        "key": "TFN",
+        "key": "zipcode",
         "label": "Zip Code",
         "type": "text",
         "required": false,
         "options": []
       },
       {
-        "key": "BSB",
+        "key": "state",
         "label": "State",
         "type": "text",
-        "required": false,
+        "required": true,
+        "options": []
+      },
+      {
+        "key": "TFN",
+        "label": "TFN",
+        "type": "text",
+        "required": true,
+        "options": []
+      },
+      {
+        "key": "BSB",
+        "label": "BSB (Make sure it is correct !)",
+        "type": "text",
+        "required": true,
         "options": []
       },
       {
         "key": "Account_No",
-        "label": "TFN",
+        "label": "Account No (Make sure it is correct !)",
         "type": "text",
-        "required": false,
+        "required": true,
         "options": []
       },
       {
         "key": "bank_name",
-        "label": "BSB",
-        "type": "text",
-        "required": false,
-        "options": []
-      },
-      {
-        "key": "Authorize",
-        "label": "Account No",
-        "type": "text",
-        "required": false,
-        "options": []
-      },
-      {
-        "key": "field_cXXvh",
         "label": "Bank Name",
         "type": "text",
         "required": false,
         "options": []
       },
       {
-        "key": "signature",
-        "label": "Authorize",
+        "key": "Do_You_Have_Spouse",
+        "label": "Do You Have Spouse?",
+        "type": "select",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "s_first_name",
+        "label": "Spouse First Name",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "s_last_name",
+        "label": "Spouse Last Name",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "s_dob",
+        "label": "Spouse Date of Birth",
+        "type": "date",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "origin_country",
+        "label": "Place of Origin — Country",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "origin_state",
+        "label": "Place of Origin — State",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "origin_city",
+        "label": "Place of Origin — City",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "preferred_language",
+        "label": "Preferred Language",
+        "type": "select",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "want_appointment",
+        "label": "I want to book appointment?",
+        "type": "select",
+        "required": true,
+        "options": []
+      },
+      {
+        "key": "pref_1",
+        "label": "1st Preference",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "pref_2",
+        "label": "2nd Preference",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "pref_3",
+        "label": "3rd Preference",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "appointment_for",
+        "label": "Booking Appointment For",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "appointment_type",
+        "label": "Type of Appointment",
         "type": "text",
         "required": false,
         "options": []
       },
       {
         "key": "file",
-        "label": "Authorize",
-        "type": "text",
+        "label": "Please Upload Photo ID",
+        "type": "file",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "photo_id_confirmed",
+        "label": "I have uploaded Photo ID",
+        "type": "checkbox",
+        "required": true,
+        "options": []
+      },
+      {
+        "key": "Authorize",
+        "label": "Tax Authorisation Agreement",
+        "type": "checkbox",
+        "required": true,
+        "options": []
+      },
+      {
+        "key": "field_cXXvh",
+        "label": "Privacy Policy Agreement",
+        "type": "checkbox",
+        "required": true,
+        "options": []
+      },
+      {
+        "key": "signature",
+        "label": "Signature",
+        "type": "signature",
+        "required": true,
+        "options": []
+      },
+      {
+        "key": "submission_date",
+        "label": "Submission Date",
+        "type": "date",
         "required": false,
         "options": []
       }
@@ -161,142 +282,231 @@
     "fields": [
       {
         "key": "officeemail",
-        "label": "Office",
-        "type": "email",
-        "required": false,
+        "label": "Select Branch Office",
+        "type": "select",
+        "required": true,
         "options": []
       },
       {
         "key": "first_name",
         "label": "First Name",
         "type": "text",
-        "required": false,
+        "required": true,
         "options": []
       },
       {
         "key": "Middle_Name",
         "label": "Middle Name",
         "type": "text",
-        "required": false,
+        "required": true,
         "options": []
       },
       {
         "key": "last_name",
         "label": "Last Name",
         "type": "text",
-        "required": false,
+        "required": true,
         "options": []
       },
       {
         "key": "email",
-        "label": "email",
+        "label": "Email Address",
         "type": "email",
-        "required": false,
+        "required": true,
         "options": []
       },
       {
         "key": "Contact_No",
-        "label": "Contact_no",
+        "label": "Contact No",
         "type": "tel",
-        "required": false,
+        "required": true,
         "options": []
       },
       {
         "key": "Date_of_Birth",
-        "label": "icon",
+        "label": "Date of Birth",
         "type": "date",
-        "required": false,
+        "required": true,
         "options": []
       },
       {
         "key": "gender",
-        "label": "Contact No",
-        "type": "text",
-        "required": false,
-        "options": []
+        "label": "Gender",
+        "type": "select",
+        "required": true,
+        "options": [
+          {
+            "value": "Male",
+            "label": "Male"
+          },
+          {
+            "value": "Female",
+            "label": "Female"
+          },
+          {
+            "value": "Indeterminate",
+            "label": "Indeterminate"
+          }
+        ]
       },
       {
         "key": "address_line_1",
-        "label": "Date of Birth",
+        "label": "Address Line 1",
         "type": "textarea",
-        "required": false,
+        "required": true,
         "options": []
       },
       {
         "key": "address_line_2",
-        "label": "Gender",
+        "label": "Address Line 2",
         "type": "textarea",
-        "required": false,
+        "required": true,
         "options": []
       },
       {
         "key": "suburb",
-        "label": "Address Line 1",
-        "type": "text",
-        "required": false,
-        "options": []
-      },
-      {
-        "key": "zip_code",
-        "label": "Address Line 2",
-        "type": "text",
-        "required": false,
-        "options": []
-      },
-      {
-        "key": "state",
         "label": "Suburb",
         "type": "text",
         "required": false,
         "options": []
       },
       {
-        "key": "Passport_No",
+        "key": "zip_code",
         "label": "Zip Code",
         "type": "text",
         "required": false,
         "options": []
       },
       {
-        "key": "Attach_copy_of_passport",
+        "key": "state",
         "label": "State",
         "type": "text",
         "required": false,
         "options": []
       },
       {
-        "key": "country_of_passport",
+        "key": "Passport_No",
         "label": "Passport No",
         "type": "text",
+        "required": true,
+        "options": []
+      },
+      {
+        "key": "Attach_copy_of_passport",
+        "label": "Attach Copy of Passport",
+        "type": "file",
         "required": false,
+        "options": []
+      },
+      {
+        "key": "country_of_passport",
+        "label": "Country of passport?",
+        "type": "select",
+        "required": true,
         "options": []
       },
       {
         "key": "any_other_name",
-        "label": "Attach copy of Passport",
-        "type": "text",
-        "required": false,
+        "label": "Known by any other names?",
+        "type": "select",
+        "required": true,
         "options": []
       },
       {
         "key": "Number_of_Previous_Name",
-        "label": "Country of passport?",
-        "type": "text",
-        "required": false,
-        "options": []
-      },
-      {
-        "key": "title",
-        "label": "Are you, or have you been known by, any other names?",
-        "type": "text",
-        "required": false,
-        "options": []
-      },
-      {
-        "key": "Family_name",
         "label": "Number of Previous Name",
+        "type": "select",
+        "required": false,
+        "options": [
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          }
+        ]
+      },
+      {
+        "key": "previous_names",
+        "label": "Previous Names",
+        "type": "textarea",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "Do_You_Have_Spouse",
+        "label": "Do You Have Spouse?",
+        "type": "select",
+        "required": true,
+        "options": []
+      },
+      {
+        "key": "s_first_name",
+        "label": "Spouse First Name",
         "type": "text",
         "required": false,
+        "options": []
+      },
+      {
+        "key": "s_last_name",
+        "label": "Spouse Last Name",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "s_dob",
+        "label": "Spouse Date of Birth",
+        "type": "date",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "declaration_1",
+        "label": "Declaration 1 (Truth & Accuracy)",
+        "type": "checkbox",
+        "required": true,
+        "options": []
+      },
+      {
+        "key": "declaration_2",
+        "label": "Declaration 2 (TFN Eligibility)",
+        "type": "checkbox",
+        "required": true,
+        "options": []
+      },
+      {
+        "key": "declaration_3",
+        "label": "Declaration 3 (ATO Lodgement Authority)",
+        "type": "checkbox",
+        "required": true,
+        "options": []
+      },
+      {
+        "key": "declaration_4",
+        "label": "Declaration 4 (Statutory Offence Notice)",
+        "type": "checkbox",
+        "required": true,
+        "options": []
+      },
+      {
+        "key": "declaration_5",
+        "label": "Declaration 5 (Privacy Policy)",
+        "type": "checkbox",
+        "required": true,
+        "options": []
+      },
+      {
+        "key": "signature",
+        "label": "Signature",
+        "type": "signature",
+        "required": true,
         "options": []
       }
     ],
@@ -313,142 +523,268 @@
     "fields": [
       {
         "key": "Select_Branch_Office",
-        "label": "Office",
-        "type": "text",
-        "required": false,
+        "label": "Select Branch Office",
+        "type": "select",
+        "required": true,
         "options": []
       },
       {
         "key": "Are_you_existing_client",
-        "label": "Are you existing client ?",
-        "type": "text",
-        "required": false,
+        "label": "Are you existing client?",
+        "type": "select",
+        "required": true,
         "options": []
       },
       {
         "key": "first_name",
         "label": "First Name",
         "type": "text",
-        "required": false,
+        "required": true,
         "options": []
       },
       {
         "key": "Middle_Name",
         "label": "Middle Name",
         "type": "text",
-        "required": false,
+        "required": true,
         "options": []
       },
       {
         "key": "last_name",
         "label": "Last Name",
         "type": "text",
-        "required": false,
+        "required": true,
         "options": []
       },
       {
         "key": "Contact_No",
         "label": "Contact No",
         "type": "tel",
-        "required": false,
+        "required": true,
         "options": []
       },
       {
         "key": "email",
-        "label": "email",
+        "label": "Email Address",
         "type": "email",
-        "required": false,
+        "required": true,
         "options": []
       },
       {
         "key": "field_GuDfP",
-        "label": "Field_gudfp",
-        "type": "text",
+        "label": "Address Line 1 (Existing Client)",
+        "type": "textarea",
         "required": false,
         "options": []
       },
       {
         "key": "field_OlxFP",
-        "label": "icon",
-        "type": "text",
+        "label": "Address Line 2 (Existing Client)",
+        "type": "textarea",
         "required": false,
         "options": []
       },
       {
         "key": "field_uIugc",
-        "label": "Address Line 1",
+        "label": "Suburb (Existing Client)",
         "type": "text",
         "required": false,
         "options": []
       },
       {
         "key": "field_wKOAC",
-        "label": "Address Line 2",
+        "label": "Zipcode (Existing Client)",
         "type": "text",
         "required": false,
         "options": []
       },
       {
         "key": "field_awnQn",
-        "label": "Suburb",
+        "label": "State (Existing Client)",
         "type": "text",
         "required": false,
         "options": []
       },
       {
         "key": "field_Afgci",
-        "label": "Zipcode",
-        "type": "text",
+        "label": "Date of Birth (Existing Client)",
+        "type": "date",
         "required": false,
         "options": []
       },
       {
         "key": "field_EyzGY",
-        "label": "State",
-        "type": "text",
+        "label": "Address Line 1",
+        "type": "textarea",
         "required": false,
         "options": []
       },
       {
         "key": "field_ZgAeb",
-        "label": "Date of Birth",
-        "type": "text",
+        "label": "Address Line 2",
+        "type": "textarea",
         "required": false,
         "options": []
       },
       {
         "key": "field_hDLfK",
-        "label": "Address Line 1",
-        "type": "text",
-        "required": false,
-        "options": []
-      },
-      {
-        "key": "field_ILniz",
-        "label": "Address Line 2",
-        "type": "text",
-        "required": false,
-        "options": []
-      },
-      {
-        "key": "field_LhAeY",
         "label": "Suburb",
         "type": "text",
         "required": false,
         "options": []
       },
       {
-        "key": "TFN",
+        "key": "field_ILniz",
         "label": "Zipcode",
         "type": "text",
         "required": false,
         "options": []
       },
       {
-        "key": "field_nIUHS",
+        "key": "field_LhAeY",
         "label": "State",
         "type": "text",
         "required": false,
+        "options": []
+      },
+      {
+        "key": "field_nIUHS",
+        "label": "Date of Birth",
+        "type": "date",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "TFN",
+        "label": "TFN",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "BSB",
+        "label": "BSB (Make sure it is correct !)",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "Account_No",
+        "label": "Account No (Make sure it is correct !)",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "bank_name",
+        "label": "Bank Name",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "Refferred_By",
+        "label": "Referred By",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "Do_You_Have_Spouse",
+        "label": "Do You Have Spouse?",
+        "type": "select",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "s_first_name",
+        "label": "Spouse First Name",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "s_last_name",
+        "label": "Spouse Last Name",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "s_dob",
+        "label": "Spouse Date of Birth",
+        "type": "date",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "origin_country",
+        "label": "Place of Origin — Country",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "origin_state",
+        "label": "Place of Origin — State",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "origin_city",
+        "label": "Place of Origin — City",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "preferred_language",
+        "label": "Preferred Language",
+        "type": "select",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "abn_start_date",
+        "label": "Start Date for ABN",
+        "type": "date",
+        "required": true,
+        "options": []
+      },
+      {
+        "key": "abn_reason",
+        "label": "Reason you require ABN",
+        "type": "select",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "abn_reason_other",
+        "label": "Other (Please specify)",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "register_gst",
+        "label": "Do you also wish to register for GST?",
+        "type": "select",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "Authorizes",
+        "label": "Authorisation Agreement",
+        "type": "checkbox",
+        "required": true,
+        "options": []
+      },
+      {
+        "key": "signature",
+        "label": "Signature",
+        "type": "signature",
+        "required": true,
         "options": []
       }
     ],
@@ -465,37 +801,37 @@
     "fields": [
       {
         "key": "Select_Branch_Office",
-        "label": "Office",
-        "type": "text",
-        "required": false,
+        "label": "Select Branch Office",
+        "type": "select",
+        "required": true,
         "options": []
       },
       {
         "key": "Company_Name",
         "label": "Company Name",
         "type": "text",
-        "required": false,
+        "required": true,
         "options": []
       },
       {
         "key": "ABN",
-        "label": "ABN",
+        "label": "ABN (i.e. 12 345 678 123)",
         "type": "text",
-        "required": false,
+        "required": true,
         "options": []
       },
       {
         "key": "ACN",
-        "label": "ACN",
+        "label": "ACN (i.e. 345 678 123)",
         "type": "text",
-        "required": false,
+        "required": true,
         "options": []
       },
       {
         "key": "Address_Line_1",
         "label": "Address Line 1",
         "type": "textarea",
-        "required": false,
+        "required": true,
         "options": []
       },
       {
@@ -529,77 +865,194 @@
       {
         "key": "Contact_Person",
         "label": "Contact Person",
-        "type": "tel",
-        "required": false,
+        "type": "text",
+        "required": true,
         "options": []
       },
       {
         "key": "Contact_No",
         "label": "Contact No",
         "type": "tel",
-        "required": false,
+        "required": true,
         "options": []
       },
       {
         "key": "Email_Address",
         "label": "Email Address",
         "type": "email",
-        "required": false,
+        "required": true,
         "options": []
       },
       {
         "key": "Position_Held",
-        "label": "Position_held",
+        "label": "Position Held",
+        "type": "select",
+        "required": false,
+        "options": [
+          {
+            "value": "Director",
+            "label": "Director"
+          },
+          {
+            "value": "Shareholder",
+            "label": "Shareholder"
+          },
+          {
+            "value": "Public Officer",
+            "label": "Public Officer"
+          }
+        ]
+      },
+      {
+        "key": "Services_Required",
+        "label": "Services Required",
+        "type": "checkbox",
+        "required": true,
+        "options": []
+      },
+      {
+        "key": "previous_accountant",
+        "label": "Did you have a previous accountant for this company?",
+        "type": "select",
+        "required": true,
+        "options": []
+      },
+      {
+        "key": "prev_acc_company",
+        "label": "Previous Accountant — Company Name",
         "type": "text",
         "required": false,
         "options": []
       },
       {
-        "key": "Services_Required",
-        "label": "icon",
+        "key": "prev_acc_contact_person",
+        "label": "Previous Accountant — Contact Person",
         "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "prev_acc_phone",
+        "label": "Previous Accountant — Contact No",
+        "type": "tel",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "prev_acc_email",
+        "label": "Previous Accountant — Email Address",
+        "type": "email",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "prev_acc_addr_1",
+        "label": "Previous Accountant — Address Line 1",
+        "type": "textarea",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "prev_acc_addr_2",
+        "label": "Previous Accountant — Address Line 2",
+        "type": "textarea",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "prev_acc_suburb",
+        "label": "Previous Accountant — Suburb",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "prev_acc_zipcode",
+        "label": "Previous Accountant — Zipcode",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "prev_acc_state",
+        "label": "Previous Accountant — State",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "fee_payment",
+        "label": "Would you like to pay fees",
+        "type": "select",
+        "required": true,
+        "options": [
+          {
+            "value": "Upfront",
+            "label": "Upfront"
+          },
+          {
+            "value": "Monthly Direct Debit",
+            "label": "Monthly Direct Debit"
+          },
+          {
+            "value": "Pay As You Go",
+            "label": "Pay As You Go"
+          }
+        ]
+      },
+      {
+        "key": "terms_accepted",
+        "label": "T & C Accepted",
+        "type": "checkbox",
+        "required": true,
+        "options": []
+      },
+      {
+        "key": "date_1",
+        "label": "Terms Date",
+        "type": "date",
         "required": false,
         "options": []
       },
       {
         "key": "Authorizes_Ms_Raikan_Corporation_Pty_Ltd",
-        "label": "Position Held",
-        "type": "text",
-        "required": false,
+        "label": "Tax & ASIC Authorisation",
+        "type": "checkbox",
+        "required": true,
         "options": []
       },
       {
         "key": "field_UmEox",
-        "label": "Services Required",
-        "type": "text",
-        "required": false,
-        "options": []
-      },
-      {
-        "key": "hidden_1",
-        "label": "Authorizes M/s Raikan Corporation Pty Ltd",
-        "type": "text",
-        "required": false,
+        "label": "Signing Authority Confirmation",
+        "type": "checkbox",
+        "required": true,
         "options": []
       },
       {
         "key": "signature",
-        "label": "Authorizes M/s Raikan Corporation Pty Ltd",
-        "type": "text",
-        "required": false,
+        "label": "Signature",
+        "type": "signature",
+        "required": true,
         "options": []
       },
       {
         "key": "Name",
-        "label": "Authorizes",
+        "label": "Name",
+        "type": "text",
+        "required": true,
+        "options": []
+      },
+      {
+        "key": "Position",
+        "label": "Position",
         "type": "text",
         "required": false,
         "options": []
       },
       {
-        "key": "Position",
-        "label": "Signature",
-        "type": "text",
+        "key": "Date",
+        "label": "Select a date",
+        "type": "date",
         "required": false,
         "options": []
       }
@@ -618,140 +1071,154 @@
       {
         "key": "Select_Branch_Office",
         "label": "Branch Office",
-        "type": "text",
-        "required": false,
+        "type": "select",
+        "required": true,
         "options": []
       },
       {
         "key": "email",
-        "label": "email",
+        "label": "Email",
         "type": "email",
-        "required": false,
+        "required": true,
         "options": []
       },
       {
         "key": "Name_of_the_Company",
-        "label": "Name_of_the_company",
+        "label": "Name of the Company (Subject to availability)",
         "type": "text",
-        "required": false,
+        "required": true,
         "options": []
       },
       {
         "key": "The_registration_State_of_the_company",
-        "label": "autosuggest_items",
-        "type": "text",
-        "required": false,
+        "label": "The registration State of the company",
+        "type": "select",
+        "required": true,
         "options": []
       },
       {
         "key": "Address_Line_1",
-        "label": "Name of the Company ( Subject to availability)",
+        "label": "Address Line 1",
         "type": "textarea",
-        "required": false,
+        "required": true,
         "options": []
       },
       {
         "key": "Address_Line_2",
-        "label": "The registration State of the company",
+        "label": "Address Line 2",
         "type": "textarea",
         "required": false,
         "options": []
       },
       {
         "key": "Suburb",
-        "label": "Address Line 1",
-        "type": "text",
-        "required": false,
-        "options": []
-      },
-      {
-        "key": "zipcode",
-        "label": "Address Line 2",
-        "type": "text",
-        "required": false,
-        "options": []
-      },
-      {
-        "key": "State",
         "label": "Suburb",
         "type": "text",
         "required": false,
         "options": []
       },
       {
-        "key": "Companys_email",
+        "key": "zipcode",
         "label": "Zipcode",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "State",
+        "label": "State",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "Companys_email",
+        "label": "Company's Email",
         "type": "email",
         "required": false,
         "options": []
       },
       {
         "key": "Companys_contact_number",
-        "label": "State",
+        "label": "Company's Contact Number",
         "type": "tel",
-        "required": false,
+        "required": true,
         "options": []
       },
       {
         "key": "Main_Business_Activity",
-        "label": "Main_business_activity",
-        "type": "text",
-        "required": false,
-        "options": []
-      },
-      {
-        "key": "From_which_date_you_require_your_Australian_Business_Number_to_be_activated_",
-        "label": "autosuggest_items",
-        "type": "date",
-        "required": false,
-        "options": []
-      },
-      {
-        "key": "Principal_Place_of_Business",
         "label": "Main Business Activity",
         "type": "text",
         "required": false,
         "options": []
       },
       {
+        "key": "From_which_date_you_require_your_Australian_Business_Number_to_be_activated_",
+        "label": "ABN Activation Date",
+        "type": "date",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "Principal_Place_of_Business",
+        "label": "Principal Place of Business",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
         "key": "Principal_Address_Line_1",
-        "label": "From which date you require your Australian Business Number to be activated?",
+        "label": "Principal Address Line 1",
         "type": "textarea",
         "required": false,
         "options": []
       },
       {
         "key": "Principal_Address_Line_2",
-        "label": "Principal Place of Business",
+        "label": "Principal Address Line 2",
         "type": "textarea",
         "required": false,
         "options": []
       },
       {
         "key": "Principal_Suburb",
-        "label": "Principal Address Line 1",
-        "type": "text",
-        "required": false,
-        "options": []
-      },
-      {
-        "key": "Principal_Zipcode",
-        "label": "Principal Address Line 2",
-        "type": "text",
-        "required": false,
-        "options": []
-      },
-      {
-        "key": "Principal_State",
         "label": "Principal Suburb",
         "type": "text",
         "required": false,
         "options": []
       },
       {
-        "key": "Directors_first_name",
+        "key": "Principal_Zipcode",
         "label": "Principal Zipcode",
         "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "Principal_State",
+        "label": "Principal State",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "Directors_first_name",
+        "label": "Primary Director First Name",
+        "type": "text",
+        "required": true,
+        "options": []
+      },
+      {
+        "key": "directors",
+        "label": "Directors",
+        "type": "textarea",
+        "required": true,
+        "options": []
+      },
+      {
+        "key": "shareholders",
+        "label": "Shareholders",
+        "type": "textarea",
         "required": false,
         "options": []
       }
@@ -769,24 +1236,37 @@
     "fields": [
       {
         "key": "Select_Branch_Office",
-        "label": "Office",
-        "type": "text",
-        "required": false,
+        "label": "Select Branch Office",
+        "type": "select",
+        "required": true,
         "options": []
       },
       {
         "key": "Name_of_Trust",
         "label": "Name of Trust",
         "type": "text",
-        "required": false,
+        "required": true,
         "options": []
       },
       {
         "key": "Type_of_Trust",
         "label": "Type of Trust",
-        "type": "text",
-        "required": false,
-        "options": []
+        "type": "select",
+        "required": true,
+        "options": [
+          {
+            "value": "Family Trust",
+            "label": "Family Trust"
+          },
+          {
+            "value": "Unit Trust",
+            "label": "Unit Trust"
+          },
+          {
+            "value": "Other",
+            "label": "Other (Please Specify)"
+          }
+        ]
       },
       {
         "key": "Other_Trust",
@@ -803,107 +1283,282 @@
         "options": []
       },
       {
-        "key": "Do_you_have_company_as_a_trustee",
-        "label": "Do you have company as a trustee?",
-        "type": "text",
-        "required": false,
+        "key": "email",
+        "label": "Email Address",
+        "type": "email",
+        "required": true,
         "options": []
       },
       {
-        "key": "email",
-        "label": "email",
-        "type": "email",
-        "required": false,
+        "key": "Do_you_have_company_as_a_trustee",
+        "label": "Do you have company as a trustee?",
+        "type": "select",
+        "required": true,
         "options": []
       },
       {
         "key": "Company_Name",
-        "label": "Company_name",
+        "label": "Corporate Trustee — Company Name",
         "type": "text",
         "required": false,
         "options": []
       },
       {
         "key": "ACN",
-        "label": "icon",
+        "label": "Corporate Trustee — ACN",
         "type": "text",
         "required": false,
         "options": []
       },
       {
         "key": "Address_Line_1",
-        "label": "Company Name",
+        "label": "Corporate Trustee — Address Line 1",
         "type": "textarea",
         "required": false,
         "options": []
       },
       {
         "key": "Address_Line_2",
-        "label": "ACN",
+        "label": "Corporate Trustee — Address Line 2",
         "type": "textarea",
         "required": false,
         "options": []
       },
       {
         "key": "suburb",
-        "label": "Address Line 1",
+        "label": "Corporate Trustee — Suburb",
         "type": "text",
         "required": false,
         "options": []
       },
       {
         "key": "zipcode",
-        "label": "Address Line 2",
+        "label": "Corporate Trustee — Zipcode",
         "type": "text",
         "required": false,
         "options": []
       },
       {
         "key": "state",
-        "label": "Suburb",
+        "label": "Corporate Trustee — State",
         "type": "text",
         "required": false,
         "options": []
       },
       {
         "key": "Contact_Person",
-        "label": "Zipcode",
-        "type": "tel",
+        "label": "Corporate Trustee — Contact Person",
+        "type": "text",
         "required": false,
         "options": []
       },
       {
         "key": "Contact_No",
-        "label": "State",
+        "label": "Corporate Trustee — Contact No",
         "type": "tel",
         "required": false,
         "options": []
       },
       {
         "key": "Position_Held",
-        "label": "Contact Person",
+        "label": "Corporate Trustee — Position Held",
         "type": "text",
         "required": false,
         "options": []
       },
       {
         "key": "Email_Address",
-        "label": "Contact No",
+        "label": "Corporate Trustee — Email Address",
         "type": "email",
         "required": false,
         "options": []
       },
       {
         "key": "Services_Required",
-        "label": "Position Held",
-        "type": "text",
+        "label": "Corporate Trustee — Services Required",
+        "type": "checkbox",
         "required": false,
         "options": []
       },
       {
         "key": "Authorizes_Ms_Raikan_Corporation_Pty_Ltd",
-        "label": "Email Address",
+        "label": "Corporate Trustee — Tax & ASIC Authorisation",
+        "type": "checkbox",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "corp_signature",
+        "label": "Corporate Trustee — Signature",
+        "type": "signature",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "corp_name",
+        "label": "Corporate Signatory Name",
         "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "corp_position",
+        "label": "Corporate Signatory Position",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "corp_date",
+        "label": "Corporate Signatory Date",
+        "type": "date",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "corp_terms_accepted",
+        "label": "Engagement Letter & T&C Accepted",
+        "type": "checkbox",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "date_1",
+        "label": "Engagement Date",
+        "type": "date",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "previous_accountant",
+        "label": "Did You have a Previous accountant For this TRUST?",
+        "type": "select",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "prev_acc_company",
+        "label": "Previous Accountant — Company Name",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "prev_acc_contact_person",
+        "label": "Previous Accountant — Contact Person",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "prev_acc_phone",
+        "label": "Previous Accountant — Contact No",
+        "type": "tel",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "prev_acc_email",
+        "label": "Previous Accountant — Email Address",
+        "type": "email",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "prev_acc_addr_1",
+        "label": "Previous Accountant — Address Line 1",
+        "type": "textarea",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "prev_acc_addr_2",
+        "label": "Previous Accountant — Address Line 2",
+        "type": "textarea",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "prev_acc_suburb",
+        "label": "Previous Accountant — Suburb",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "prev_acc_zipcode",
+        "label": "Previous Accountant — Zipcode",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "prev_acc_state",
+        "label": "Previous Accountant — State",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "trustees",
+        "label": "Trustees",
+        "type": "textarea",
+        "required": true,
+        "options": []
+      },
+      {
+        "key": "beneficiaries",
+        "label": "Beneficiaries Details",
+        "type": "textarea",
+        "required": true,
+        "options": []
+      },
+      {
+        "key": "has_trust_deed",
+        "label": "Do you have copy of trust deed?",
+        "type": "select",
+        "required": true,
+        "options": []
+      },
+      {
+        "key": "trust_deed_file",
+        "label": "Attach Trust Deed",
+        "type": "file",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "signature",
+        "label": "Signature",
+        "type": "signature",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "trust_sign_name",
+        "label": "Name",
+        "type": "text",
+        "required": true,
+        "options": []
+      },
+      {
+        "key": "trust_sign_position",
+        "label": "Position (i.e. Trustee etc)",
+        "type": "text",
+        "required": true,
+        "options": []
+      },
+      {
+        "key": "trust_sign_date",
+        "label": "Select a date",
+        "type": "date",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "fee_payment",
+        "label": "Would you like to pay fees",
+        "type": "select",
         "required": false,
         "options": []
       }
@@ -922,140 +1577,188 @@
       {
         "key": "Select_Branch_Office",
         "label": "Branch Office",
-        "type": "text",
-        "required": false,
+        "type": "select",
+        "required": true,
         "options": []
       },
       {
         "key": "email",
-        "label": "email",
+        "label": "Email",
         "type": "email",
-        "required": false,
+        "required": true,
         "options": []
       },
       {
         "key": "What_kind_of_trust_you_wish_to_register",
-        "label": "What_kind_of_trust_you_wish_to_register",
-        "type": "text",
+        "label": "What kind of trust you wish to register?",
+        "type": "select",
         "required": false,
-        "options": []
+        "options": [
+          {
+            "value": "Family Trust",
+            "label": "Family Trust"
+          },
+          {
+            "value": "Unit Trust",
+            "label": "Unit Trust"
+          },
+          {
+            "value": "Hybrid Trust",
+            "label": "Hybrid Trust"
+          }
+        ]
       },
       {
         "key": "Trust_Name",
-        "label": "autosuggest_items",
+        "label": "Trust Name",
         "type": "text",
-        "required": false,
+        "required": true,
         "options": []
       },
       {
         "key": "Address_Line_1",
-        "label": "What kind of trust you wish to register?",
+        "label": "Address Line 1",
         "type": "textarea",
-        "required": false,
+        "required": true,
         "options": []
       },
       {
         "key": "Address_Line_2",
-        "label": "Trust Name",
+        "label": "Address Line 2",
         "type": "textarea",
         "required": false,
         "options": []
       },
       {
         "key": "Suburb",
-        "label": "Address Line 1",
-        "type": "text",
-        "required": false,
-        "options": []
-      },
-      {
-        "key": "zipcode",
-        "label": "Address Line 2",
-        "type": "text",
-        "required": false,
-        "options": []
-      },
-      {
-        "key": "State",
         "label": "Suburb",
         "type": "text",
         "required": false,
         "options": []
       },
       {
-        "key": "What_date_your_trust_deed_you_wish_to_be_established",
+        "key": "zipcode",
         "label": "Zipcode",
-        "type": "date",
+        "type": "text",
         "required": false,
         "options": []
       },
       {
-        "key": "The_registration_State_of_the_company",
+        "key": "State",
         "label": "State",
         "type": "text",
         "required": false,
         "options": []
       },
       {
-        "key": "Settlor_first_name",
-        "label": "What date your trust deed you wish to be established?",
-        "type": "text",
+        "key": "What_date_your_trust_deed_you_wish_to_be_established",
+        "label": "Trust Deed Establishment Date",
+        "type": "date",
         "required": false,
         "options": []
       },
       {
-        "key": "Settlor_Middle_Name",
+        "key": "The_registration_State_of_the_company",
         "label": "The registration State of the company",
-        "type": "text",
-        "required": false,
+        "type": "select",
+        "required": true,
         "options": []
       },
       {
-        "key": "Settlor_last_name",
+        "key": "Settlor_first_name",
         "label": "Settlor First Name",
         "type": "text",
         "required": false,
         "options": []
       },
       {
-        "key": "Settlor_Address_Line_1",
+        "key": "Settlor_Middle_Name",
         "label": "Settlor Middle Name",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "Settlor_last_name",
+        "label": "Settlor Last Name",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "Settlor_Address_Line_1",
+        "label": "Settlor Address Line 1",
         "type": "textarea",
         "required": false,
         "options": []
       },
       {
         "key": "Settlor_Address_Line_2",
-        "label": "Settlor Last Name",
+        "label": "Settlor Address Line 2",
         "type": "textarea",
         "required": false,
         "options": []
       },
       {
         "key": "Settlor_Suburb",
-        "label": "Settlor Address Line 1",
-        "type": "text",
-        "required": false,
-        "options": []
-      },
-      {
-        "key": "Settlor_Zipcode",
-        "label": "Settlor Address Line 2",
-        "type": "text",
-        "required": false,
-        "options": []
-      },
-      {
-        "key": "Settlor_State",
         "label": "Settlor Suburb",
         "type": "text",
         "required": false,
         "options": []
       },
       {
-        "key": "Number_of_Trustees",
+        "key": "Settlor_Zipcode",
         "label": "Settlor Zipcode",
         "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "Settlor_State",
+        "label": "Settlor State",
+        "type": "text",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "Number_of_Trustees",
+        "label": "Number of Trustees",
+        "type": "text",
+        "required": true,
+        "options": []
+      },
+      {
+        "key": "individual_trustees",
+        "label": "Individual Trustees",
+        "type": "textarea",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "corporate_trustees",
+        "label": "Corporate Trustees",
+        "type": "textarea",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "Number_of_Beneficiaries",
+        "label": "Number of Beneficiaries",
+        "type": "text",
+        "required": true,
+        "options": []
+      },
+      {
+        "key": "individual_beneficiaries",
+        "label": "Individual Beneficiaries",
+        "type": "textarea",
+        "required": false,
+        "options": []
+      },
+      {
+        "key": "corporate_beneficiaries",
+        "label": "Corporate Beneficiaries",
+        "type": "textarea",
         "required": false,
         "options": []
       }

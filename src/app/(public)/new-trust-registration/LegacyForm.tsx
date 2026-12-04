@@ -1,25 +1,100 @@
 'use client';
-import SteppedForm from '@/components/public/SteppedForm';
-import { useFormSubmit } from '@/lib/workspace/submit-form';
-import { getApplicant } from '@/lib/workspace/applicant';
 
-import React, { useState } from 'react';
-import Link from 'next/link';
-import { ShieldCheck, CheckCircle2, AlertCircle, ArrowLeft, Send } from 'lucide-react';
+import React, {useState} from 'react';
+import {
+  BranchOfficeSelect,
+  LegacyFormShell,
+  RepeaterControls,
+  SelectField,
+  StateSelect,
+  TextField,
+} from '@/components/public/LegacyFieldPrimitives';
+import {getApplicant} from '@/lib/workspace/applicant';
+import {useFormSubmit} from '@/lib/workspace/submit-form';
+
+type IndividualPersonItem = {
+  first_name: string;
+  middle_name: string;
+  last_name: string;
+  addr_1: string;
+  addr_2: string;
+  suburb: string;
+  zipcode: string;
+  state: string;
+};
+
+type CorporateEntityItem = {
+  company_name: string;
+  acn: string;
+  addr_1: string;
+  addr_2: string;
+  suburb: string;
+  zipcode: string;
+  state: string;
+};
+
+const emptyIndividual = (): IndividualPersonItem => ({
+  first_name: '',
+  middle_name: '',
+  last_name: '',
+  addr_1: '',
+  addr_2: '',
+  suburb: '',
+  zipcode: '',
+  state: '',
+});
+
+const emptyCorporate = (): CorporateEntityItem => ({
+  company_name: '',
+  acn: '',
+  addr_1: '',
+  addr_2: '',
+  suburb: '',
+  zipcode: '',
+  state: '',
+});
+
+const hasAnyValue = (obj: Record<string, string>) =>
+  Object.values(obj).some(v => v.trim() !== '');
+
+const INITIAL_DATA = (): Record<string, string> => ({
+  Select_Branch_Office: 'r@rcorpo.com',
+  email: '',
+  What_kind_of_trust_you_wish_to_register: '',
+  Trust_Name: '',
+  Address_Line_1: '',
+  Address_Line_2: '',
+  Suburb: '',
+  zipcode: '',
+  State: '',
+  What_date_your_trust_deed_you_wish_to_be_established: '',
+  The_registration_State_of_the_company: '',
+  Settlor_first_name: '',
+  Settlor_Middle_Name: '',
+  Settlor_last_name: '',
+  Settlor_Address_Line_1: '',
+  Settlor_Address_Line_2: '',
+  Settlor_Suburb: '',
+  Settlor_Zipcode: '',
+  Settlor_State: '',
+  Number_of_Trustees: '1',
+  Number_of_Beneficiaries: '1',
+});
 
 export default function NewTrustRegistrationPage() {
   const submitForm = useFormSubmit();
-  const [formData, setFormData] = useState<Record<string, string>>({
-    branch: 'ADE',
-  });
-
+  const [formData, setFormData] = useState<Record<string, string>>(INITIAL_DATA);
+  const [individualTrustees, setIndividualTrustees] = useState<IndividualPersonItem[]>([emptyIndividual()]);
+  const [corporateTrustees, setCorporateTrustees] = useState<CorporateEntityItem[]>([emptyCorporate()]);
+  const [individualBeneficiaries, setIndividualBeneficiaries] = useState<IndividualPersonItem[]>([emptyIndividual()]);
+  const [corporateBeneficiaries, setCorporateBeneficiaries] = useState<CorporateEntityItem[]>([emptyCorporate()]);
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [reference, setReference] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
 
-  const handleChange = (name: string, value: string) => {
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
+  const str = (key: string) => formData[key] || '';
+  const setVal = (key: string, value: string) =>
+    setFormData(prev => ({...prev, [key]: value}));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,13 +102,21 @@ export default function NewTrustRegistrationPage() {
     setErrorMessage('');
 
     try {
+      const answers = {
+        ...formData,
+        individual_trustees: individualTrustees.filter(hasAnyValue),
+        corporate_trustees: corporateTrustees.filter(hasAnyValue),
+        individual_beneficiaries: individualBeneficiaries.filter(hasAnyValue),
+        corporate_beneficiaries: corporateBeneficiaries.filter(hasAnyValue),
+      };
+
       const res = await submitForm('/api/forms/new-trust-registration/submissions', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({
-          branch_code: formData.branch || 'ADE',
-          applicant: getApplicant(formData),
-          answers: formData,
+          branch_code: 'ADE',
+          applicant: getApplicant(answers),
+          answers,
         }),
       });
 
@@ -52,337 +135,172 @@ export default function NewTrustRegistrationPage() {
   };
 
   return (
-    <div className="w-full font-sans bg-[#fafafa] min-h-screen py-16 sm:py-24">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Link 
-          href="/forms" 
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#087caa] hover:underline mb-8"
-        >
-          <ArrowLeft className="w-4 h-4" /> Back to Forms Directory
-        </Link>
+    <LegacyFormShell
+      badge="Official Raikan Form 1055 · 256-Bit SSL Transmission"
+      title="New Trust Registration"
+      status={status}
+      reference={reference}
+      errorMessage={errorMessage}
+      onReset={() => {
+        setStatus('idle');
+        setFormData(INITIAL_DATA());
+        setIndividualTrustees([emptyIndividual()]);
+        setCorporateTrustees([emptyCorporate()]);
+        setIndividualBeneficiaries([emptyIndividual()]);
+        setCorporateBeneficiaries([emptyCorporate()]);
+      }}
+      onSubmit={handleSubmit}
+    >
+      <fieldset className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <legend>Trust &amp; Address Details</legend>
+        <BranchOfficeSelect name="Select_Branch_Office" label="Branch Office" value={str('Select_Branch_Office')} onChange={v => setVal('Select_Branch_Office', v)} />
+        <TextField label="Email" name="email" type="email" required value={str('email')} onChange={v => setVal('email', v)} />
+        <SelectField
+          label="What kind of trust you wish to register?"
+          name="What_kind_of_trust_you_wish_to_register"
+          value={str('What_kind_of_trust_you_wish_to_register')}
+          options={['Family Trust', 'Unit Trust', 'Hybrid Trust']}
+          onChange={v => setVal('What_kind_of_trust_you_wish_to_register', v)}
+        />
+        <TextField label="Trust Name" name="Trust_Name" required value={str('Trust_Name')} onChange={v => setVal('Trust_Name', v)} />
+        <TextField label="Address Line 1" name="Address_Line_1" required multiline colSpan2 value={str('Address_Line_1')} onChange={v => setVal('Address_Line_1', v)} />
+        <TextField label="Address Line 2" name="Address_Line_2" multiline colSpan2 value={str('Address_Line_2')} onChange={v => setVal('Address_Line_2', v)} />
+        <TextField label="Suburb" name="Suburb" value={str('Suburb')} onChange={v => setVal('Suburb', v)} />
+        <TextField label="Zipcode" name="zipcode" inputMode="numeric" maxLength={4} pattern="[0-9]{4}" value={str('zipcode')} onChange={v => setVal('zipcode', v)} />
+        <StateSelect label="State" name="State" value={str('State')} onChange={v => setVal('State', v)} />
+        <TextField
+          label="What date your trust deed you wish to be established?"
+          name="What_date_your_trust_deed_you_wish_to_be_established"
+          type="date"
+          value={str('What_date_your_trust_deed_you_wish_to_be_established')}
+          onChange={v => setVal('What_date_your_trust_deed_you_wish_to_be_established', v)}
+        />
+        <StateSelect label="The registration State of the company" name="The_registration_State_of_the_company" required value={str('The_registration_State_of_the_company')} onChange={v => setVal('The_registration_State_of_the_company', v)} />
+      </fieldset>
 
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-100 text-[#087caa] text-xs font-semibold mb-3">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#087caa]" />
-            Official Raikan Form 1055 · 256-Bit SSL Transmission
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 tracking-tight mb-2">
-            New Trust Registration
-          </h1>
-          <div className="w-16 h-1 bg-[#087caa] mx-auto mb-4" />
-          <p className="text-sm text-gray-600 max-w-xl mx-auto">
-            Please complete the fields below. All information is handled with statutory privacy compliance.
-          </p>
-        </div>
+      <fieldset className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <legend>Settlor Details</legend>
+        <TextField label="Settlor First Name" name="Settlor_first_name" value={str('Settlor_first_name')} onChange={v => setVal('Settlor_first_name', v)} />
+        <TextField label="Settlor Middle Name" name="Settlor_Middle_Name" value={str('Settlor_Middle_Name')} onChange={v => setVal('Settlor_Middle_Name', v)} />
+        <TextField label="Settlor Last Name" name="Settlor_last_name" value={str('Settlor_last_name')} onChange={v => setVal('Settlor_last_name', v)} />
+        <TextField label="Settlor Address Line 1" name="Settlor_Address_Line_1" multiline colSpan2 value={str('Settlor_Address_Line_1')} onChange={v => setVal('Settlor_Address_Line_1', v)} />
+        <TextField label="Settlor Address Line 2" name="Settlor_Address_Line_2" multiline colSpan2 value={str('Settlor_Address_Line_2')} onChange={v => setVal('Settlor_Address_Line_2', v)} />
+        <TextField label="Settlor Suburb" name="Settlor_Suburb" value={str('Settlor_Suburb')} onChange={v => setVal('Settlor_Suburb', v)} />
+        <TextField label="Settlor Zipcode" name="Settlor_Zipcode" inputMode="numeric" maxLength={4} pattern="[0-9]{4}" value={str('Settlor_Zipcode')} onChange={v => setVal('Settlor_Zipcode', v)} />
+        <StateSelect label="Settlor State" name="Settlor_State" value={str('Settlor_State')} onChange={v => setVal('Settlor_State', v)} />
+        <TextField label="Number of Trustees" name="Number_of_Trustees" required value={str('Number_of_Trustees')} onChange={v => setVal('Number_of_Trustees', v)} />
+      </fieldset>
 
-        <div className="bg-white border border-gray-200 rounded-2xl p-8 sm:p-10 shadow-xs">
-          {status === 'success' ? (
-            <div className="text-center py-10">
-              <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-5">
-                <CheckCircle2 className="w-10 h-10" />
+      {individualTrustees.map((t, idx) => {
+        const started = hasAnyValue(t);
+        return (
+          <fieldset key={`ind-tr-${idx}`} className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <legend>Individual Trustee {idx + 1}</legend>
+            <TextField label="First Name" name={`ind_tr_${idx}_first`} required={started} value={t.first_name} onChange={v => setIndividualTrustees(prev => prev.map((x, i) => (i === idx ? {...x, first_name: v} : x)))} />
+            <TextField label="Middle Name" name={`ind_tr_${idx}_mid`} value={t.middle_name} onChange={v => setIndividualTrustees(prev => prev.map((x, i) => (i === idx ? {...x, middle_name: v} : x)))} />
+            <TextField label="Last Name" name={`ind_tr_${idx}_last`} required={started} value={t.last_name} onChange={v => setIndividualTrustees(prev => prev.map((x, i) => (i === idx ? {...x, last_name: v} : x)))} />
+            <TextField label="Trustees Address Line 1" name={`ind_tr_${idx}_a1`} required={started} multiline colSpan2 value={t.addr_1} onChange={v => setIndividualTrustees(prev => prev.map((x, i) => (i === idx ? {...x, addr_1: v} : x)))} />
+            <TextField label="Trustees Address Line 2" name={`ind_tr_${idx}_a2`} multiline colSpan2 value={t.addr_2} onChange={v => setIndividualTrustees(prev => prev.map((x, i) => (i === idx ? {...x, addr_2: v} : x)))} />
+            <TextField label="Trustees Suburb" name={`ind_tr_${idx}_suburb`} value={t.suburb} onChange={v => setIndividualTrustees(prev => prev.map((x, i) => (i === idx ? {...x, suburb: v} : x)))} />
+            <TextField label="Trustees Zipcode" name={`ind_tr_${idx}_zip`} inputMode="numeric" maxLength={4} pattern="[0-9]{4}" value={t.zipcode} onChange={v => setIndividualTrustees(prev => prev.map((x, i) => (i === idx ? {...x, zipcode: v} : x)))} />
+            <StateSelect label="Trustees State" name={`ind_tr_${idx}_state`} value={t.state} onChange={v => setIndividualTrustees(prev => prev.map((x, i) => (i === idx ? {...x, state: v} : x)))} />
+            {idx === individualTrustees.length - 1 && (
+              <div className="sm:col-span-2">
+                <RepeaterControls
+                  itemLabel="Individual Trustee"
+                  count={individualTrustees.length}
+                  onAdd={() => setIndividualTrustees(prev => [...prev, emptyIndividual()])}
+                  onRemoveLast={() => setIndividualTrustees(prev => prev.slice(0, -1))}
+                />
               </div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">Form Received Successfully</h2>
-              <p className="text-sm text-gray-600 max-w-md mx-auto mb-6">
-                Your submission for <strong>New Trust Registration</strong> has been logged with our national advisory team.
-              </p>
-              <div className="inline-block bg-gray-100 border border-gray-200 rounded-lg px-6 py-3 text-sm font-mono text-gray-800 mb-8">
-                Reference: <strong className="text-[#087caa]">{reference}</strong>
-              </div>
-              <div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStatus('idle');
-                    setFormData({ branch: 'ADE' });
-                  }}
-                  className="px-6 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider text-[#087caa] bg-cyan-50 hover:bg-cyan-100 border border-cyan-200 transition-colors"
-                >
-                  Submit Another Form
-                </button>
-              </div>
-            </div>
-          ) : (
-            <SteppedForm onSubmit={handleSubmit} className="space-y-6">
-              {status === 'error' && (
-                <div className="p-4 rounded-lg bg-rose-50 border border-rose-200 flex items-center gap-3 text-rose-800 text-sm">
-                  <AlertCircle className="w-5 h-5 shrink-0 text-rose-600" />
-                  <span>{errorMessage}</span>
-                </div>
-              )}
+            )}
+          </fieldset>
+        );
+      })}
 
-              {/* Branch Selector */}
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                  Select Branch Office <span className="text-rose-500">*</span>
-                </label>
-                <select
-                  value={formData.branch || 'ADE'}
-                  onChange={(e) => handleChange('branch', e.target.value)}
-                  className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                >
-                  <option value="ADE">Adelaide Office (Broadview SA)</option>
-                  <option value="BNE">Brisbane Office (Pallara QLD)</option>
-                </select>
+      {corporateTrustees.map((t, idx) => {
+        const started = hasAnyValue(t);
+        return (
+          <fieldset key={`corp-tr-${idx}`} className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <legend>Corporate Trustee {idx + 1}</legend>
+            <TextField label="Company Name" name={`corp_tr_${idx}_name`} required={started} value={t.company_name} onChange={v => setCorporateTrustees(prev => prev.map((x, i) => (i === idx ? {...x, company_name: v} : x)))} />
+            <TextField label="ACN" name={`corp_tr_${idx}_acn`} required={started} inputMode="numeric" minLength={9} maxLength={12} pattern="[0-9\s-]{9,12}" value={t.acn} onChange={v => setCorporateTrustees(prev => prev.map((x, i) => (i === idx ? {...x, acn: v} : x)))} />
+            <TextField label="Corporate Trustees Address Line 1" name={`corp_tr_${idx}_a1`} required={started} multiline colSpan2 value={t.addr_1} onChange={v => setCorporateTrustees(prev => prev.map((x, i) => (i === idx ? {...x, addr_1: v} : x)))} />
+            <TextField label="Corporate Trustees Address Line 2" name={`corp_tr_${idx}_a2`} multiline colSpan2 value={t.addr_2} onChange={v => setCorporateTrustees(prev => prev.map((x, i) => (i === idx ? {...x, addr_2: v} : x)))} />
+            <TextField label="Corporate Trustees Suburb" name={`corp_tr_${idx}_suburb`} value={t.suburb} onChange={v => setCorporateTrustees(prev => prev.map((x, i) => (i === idx ? {...x, suburb: v} : x)))} />
+            <TextField label="Corporate Trustees Zipcode" name={`corp_tr_${idx}_zip`} inputMode="numeric" maxLength={4} pattern="[0-9]{4}" value={t.zipcode} onChange={v => setCorporateTrustees(prev => prev.map((x, i) => (i === idx ? {...x, zipcode: v} : x)))} />
+            <StateSelect label="Corporate Trustees State" name={`corp_tr_${idx}_state`} value={t.state} onChange={v => setCorporateTrustees(prev => prev.map((x, i) => (i === idx ? {...x, state: v} : x)))} />
+            {idx === corporateTrustees.length - 1 && (
+              <div className="sm:col-span-2">
+                <RepeaterControls
+                  itemLabel="Corporate Trustee"
+                  count={corporateTrustees.length}
+                  onAdd={() => setCorporateTrustees(prev => [...prev, emptyCorporate()])}
+                  onRemoveLast={() => setCorporateTrustees(prev => prev.slice(0, -1))}
+                />
               </div>
+            )}
+          </fieldset>
+        );
+      })}
 
-              {/* Form Input Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Branch Office
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['Select_Branch_Office'] || ''}
-                    onChange={(e) => handleChange('Select_Branch_Office', e.target.value)}
-                    placeholder="Branch Office"
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    email
-                  </label>
-                  <input
-                    type="email"
-                    value={formData['email'] || ''}
-                    onChange={(e) => handleChange('email', e.target.value)}
-                    placeholder="email"
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    What_kind_of_trust_you_wish_to_register
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['What_kind_of_trust_you_wish_to_register'] || ''}
-                    onChange={(e) => handleChange('What_kind_of_trust_you_wish_to_register', e.target.value)}
-                    placeholder="What_kind_of_trust_you_wish_to_register"
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    autosuggest_items
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['Trust_Name'] || ''}
-                    onChange={(e) => handleChange('Trust_Name', e.target.value)}
-                    placeholder="autosuggest_items"
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    What kind of trust you wish to register? 
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={formData['Address_Line_1'] || ''}
-                    onChange={(e) => handleChange('Address_Line_1', e.target.value)}
-                    placeholder="What kind of trust you wish to register? "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Trust Name 
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={formData['Address_Line_2'] || ''}
-                    onChange={(e) => handleChange('Address_Line_2', e.target.value)}
-                    placeholder="Trust Name "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Address Line 1 
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['Suburb'] || ''}
-                    onChange={(e) => handleChange('Suburb', e.target.value)}
-                    placeholder="Address Line 1 "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Address Line 2 
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['zipcode'] || ''}
-                    onChange={(e) => handleChange('zipcode', e.target.value)}
-                    placeholder="Address Line 2 "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Suburb 
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['State'] || ''}
-                    onChange={(e) => handleChange('State', e.target.value)}
-                    placeholder="Suburb "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Zipcode 
-                  </label>
-                  <input
-                    type="date"
-                    value={formData['What_date_your_trust_deed_you_wish_to_be_established'] || ''}
-                    onChange={(e) => handleChange('What_date_your_trust_deed_you_wish_to_be_established', e.target.value)}
-                    placeholder="Zipcode "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    State 
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['The_registration_State_of_the_company'] || ''}
-                    onChange={(e) => handleChange('The_registration_State_of_the_company', e.target.value)}
-                    placeholder="State "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    What date your trust deed you wish to be established?
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['Settlor_first_name'] || ''}
-                    onChange={(e) => handleChange('Settlor_first_name', e.target.value)}
-                    placeholder="What date your trust deed you wish to be established?"
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    The registration State of the company 
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['Settlor_Middle_Name'] || ''}
-                    onChange={(e) => handleChange('Settlor_Middle_Name', e.target.value)}
-                    placeholder="The registration State of the company "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Settlor First Name 
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['Settlor_last_name'] || ''}
-                    onChange={(e) => handleChange('Settlor_last_name', e.target.value)}
-                    placeholder="Settlor First Name "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Settlor Middle Name 
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={formData['Settlor_Address_Line_1'] || ''}
-                    onChange={(e) => handleChange('Settlor_Address_Line_1', e.target.value)}
-                    placeholder="Settlor Middle Name "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Settlor Last Name 
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={formData['Settlor_Address_Line_2'] || ''}
-                    onChange={(e) => handleChange('Settlor_Address_Line_2', e.target.value)}
-                    placeholder="Settlor Last Name "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Settlor Address Line 1 
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['Settlor_Suburb'] || ''}
-                    onChange={(e) => handleChange('Settlor_Suburb', e.target.value)}
-                    placeholder="Settlor Address Line 1 "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Settlor Address Line 2 
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['Settlor_Zipcode'] || ''}
-                    onChange={(e) => handleChange('Settlor_Zipcode', e.target.value)}
-                    placeholder="Settlor Address Line 2 "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Settlor Suburb 
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['Settlor_State'] || ''}
-                    onChange={(e) => handleChange('Settlor_State', e.target.value)}
-                    placeholder="Settlor Suburb "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Settlor Zipcode 
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['Number_of_Trustees'] || ''}
-                    onChange={(e) => handleChange('Number_of_Trustees', e.target.value)}
-                    placeholder="Settlor Zipcode "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-              </div>
+      <fieldset className="grid grid-cols-1 gap-6">
+        <legend>Beneficiaries Overview</legend>
+        <TextField label="Number of Beneficiaries" name="Number_of_Beneficiaries" required value={str('Number_of_Beneficiaries')} onChange={v => setVal('Number_of_Beneficiaries', v)} />
+      </fieldset>
 
-              <div className="pt-4 border-t border-gray-200">
-                <button
-                  type="submit"
-                  disabled={status === 'submitting'}
-                  className="inline-flex items-center gap-2 px-8 py-3.5 rounded-lg text-sm font-bold uppercase tracking-wider text-white bg-[#087caa] hover:bg-[#065b7d] shadow-sm transition-all disabled:opacity-70"
-                >
-                  <Send className="w-4 h-4" />
-                  {status === 'submitting' ? 'Submitting Form...' : 'Submit Form'}
-                </button>
+      {individualBeneficiaries.map((b, idx) => {
+        const started = hasAnyValue(b);
+        return (
+          <fieldset key={`ind-ben-${idx}`} className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <legend>Individual Beneficiary {idx + 1}</legend>
+            <TextField label="First Name" name={`ind_ben_${idx}_first`} required={started} value={b.first_name} onChange={v => setIndividualBeneficiaries(prev => prev.map((x, i) => (i === idx ? {...x, first_name: v} : x)))} />
+            <TextField label="Middle Name" name={`ind_ben_${idx}_mid`} value={b.middle_name} onChange={v => setIndividualBeneficiaries(prev => prev.map((x, i) => (i === idx ? {...x, middle_name: v} : x)))} />
+            <TextField label="Last Name" name={`ind_ben_${idx}_last`} required={started} value={b.last_name} onChange={v => setIndividualBeneficiaries(prev => prev.map((x, i) => (i === idx ? {...x, last_name: v} : x)))} />
+            <TextField label="Address Line 1" name={`ind_ben_${idx}_a1`} required={started} multiline colSpan2 value={b.addr_1} onChange={v => setIndividualBeneficiaries(prev => prev.map((x, i) => (i === idx ? {...x, addr_1: v} : x)))} />
+            <TextField label="Address Line 2" name={`ind_ben_${idx}_a2`} multiline colSpan2 value={b.addr_2} onChange={v => setIndividualBeneficiaries(prev => prev.map((x, i) => (i === idx ? {...x, addr_2: v} : x)))} />
+            <TextField label="Suburb" name={`ind_ben_${idx}_suburb`} value={b.suburb} onChange={v => setIndividualBeneficiaries(prev => prev.map((x, i) => (i === idx ? {...x, suburb: v} : x)))} />
+            <TextField label="Zipcode" name={`ind_ben_${idx}_zip`} inputMode="numeric" maxLength={4} pattern="[0-9]{4}" value={b.zipcode} onChange={v => setIndividualBeneficiaries(prev => prev.map((x, i) => (i === idx ? {...x, zipcode: v} : x)))} />
+            <StateSelect label="State" name={`ind_ben_${idx}_state`} value={b.state} onChange={v => setIndividualBeneficiaries(prev => prev.map((x, i) => (i === idx ? {...x, state: v} : x)))} />
+            {idx === individualBeneficiaries.length - 1 && (
+              <div className="sm:col-span-2">
+                <RepeaterControls
+                  itemLabel="Individual Beneficiary"
+                  count={individualBeneficiaries.length}
+                  onAdd={() => setIndividualBeneficiaries(prev => [...prev, emptyIndividual()])}
+                  onRemoveLast={() => setIndividualBeneficiaries(prev => prev.slice(0, -1))}
+                />
               </div>
-            </SteppedForm>
-          )}
-        </div>
-      </div>
-    </div>
+            )}
+          </fieldset>
+        );
+      })}
+
+      {corporateBeneficiaries.map((b, idx) => {
+        const started = hasAnyValue(b);
+        return (
+          <fieldset key={`corp-ben-${idx}`} className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <legend>Corporate Beneficiary {idx + 1}</legend>
+            <TextField label="Company Name" name={`corp_ben_${idx}_name`} required={started} value={b.company_name} onChange={v => setCorporateBeneficiaries(prev => prev.map((x, i) => (i === idx ? {...x, company_name: v} : x)))} />
+            <TextField label="ACN" name={`corp_ben_${idx}_acn`} required={started} inputMode="numeric" minLength={9} maxLength={12} pattern="[0-9\s-]{9,12}" value={b.acn} onChange={v => setCorporateBeneficiaries(prev => prev.map((x, i) => (i === idx ? {...x, acn: v} : x)))} />
+            <TextField label="Address Line 1" name={`corp_ben_${idx}_a1`} required={started} multiline colSpan2 value={b.addr_1} onChange={v => setCorporateBeneficiaries(prev => prev.map((x, i) => (i === idx ? {...x, addr_1: v} : x)))} />
+            <TextField label="Address Line 2" name={`corp_ben_${idx}_a2`} multiline colSpan2 value={b.addr_2} onChange={v => setCorporateBeneficiaries(prev => prev.map((x, i) => (i === idx ? {...x, addr_2: v} : x)))} />
+            <TextField label="Suburb" name={`corp_ben_${idx}_suburb`} value={b.suburb} onChange={v => setCorporateBeneficiaries(prev => prev.map((x, i) => (i === idx ? {...x, suburb: v} : x)))} />
+            <TextField label="Zipcode" name={`corp_ben_${idx}_zip`} inputMode="numeric" maxLength={4} pattern="[0-9]{4}" value={b.zipcode} onChange={v => setCorporateBeneficiaries(prev => prev.map((x, i) => (i === idx ? {...x, zipcode: v} : x)))} />
+            <StateSelect label="State" name={`corp_ben_${idx}_state`} value={b.state} onChange={v => setCorporateBeneficiaries(prev => prev.map((x, i) => (i === idx ? {...x, state: v} : x)))} />
+            {idx === corporateBeneficiaries.length - 1 && (
+              <div className="sm:col-span-2">
+                <RepeaterControls
+                  itemLabel="Corporate Beneficiary"
+                  count={corporateBeneficiaries.length}
+                  onAdd={() => setCorporateBeneficiaries(prev => [...prev, emptyCorporate()])}
+                  onRemoveLast={() => setCorporateBeneficiaries(prev => prev.slice(0, -1))}
+                />
+              </div>
+            )}
+          </fieldset>
+        );
+      })}
+    </LegacyFormShell>
   );
 }

@@ -1,0 +1,113 @@
+/* On phones, keep each footer group together in one clear reading order. */
+@media (max-width: 640px) {
+  .public-site .site-footer.footer-expanded {
+    padding-inline: 24px;
+  }
+
+  .public-site .footer-main-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding-block: 32px 24px;
+  }
+
+  .public-site .footer-main-grid > * {
+    grid-column: 1;
+  }
+
+  .public-site .footer-brand {
+    display: block;
+  }
+
+  .public-site .footer-brand-description {
+    max-width: 36ch;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+
+  .public-site .footer-contact-link {
+    min-height: 44px;
+    font-size: 14px;
+    gap: 10px;
+  }
+
+  .public-site :is(.footer-nav-group, .footer-offices) {
+    border-top: 1px solid #d3dee7;
+    padding-top: 24px;
+  }
+
+  .public-site .footer-expanded :is(.footer-nav-group, .footer-offices) > h2 {
+    margin-bottom: 12px;
+    font-size: 12px;
+    letter-spacing: .06em;
+  }
+
+  .public-site .footer-nav-group ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 20px;
+    align-items: start;
+  }
+
+  .public-site .footer-nav-group li a {
+    min-height: 44px;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .public-site .footer-offices-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .public-site .footer-office {
+    display: block;
+    padding: 18px;
+    border: 1px solid #d3dee7;
+    border-radius: 8px;
+    background: var(--paper-light);
+  }
+
+  .public-site .footer-office h3 {
+    margin: 0 0 10px;
+  }
+
+  .public-site .footer-office h3 a {
+    min-height: 0;
+    padding: 0;
+    align-items: center;
+  }
+
+  .public-site .footer-office h3 svg {
+    margin: 0;
+  }
+
+  .public-site .footer-office address {
+    gap: 6px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .public-site .footer-address {
+    min-height: 0;
+    max-width: none;
+    gap: 9px;
+  }
+
+  .public-site .footer-office-phone {
+    min-height: 44px;
+    gap: 9px;
+  }
+
+  .public-site .footer-bottom-bar {
+    align-items: flex-start;
+    gap: 10px;
+    padding-block: 20px;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .public-site .footer-bottom-bar > div {
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+}

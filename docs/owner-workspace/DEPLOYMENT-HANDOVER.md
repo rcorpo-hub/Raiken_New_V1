@@ -1,3 +1,15 @@
+> **Current release — 4 December 2026:** The migration set now ends at
+> `20261204020000_isolated_conveyancing_test.sql` (19 files). The shared temporary
+> testing database is already migrated; do not reinstall/reset it using the older
+> fresh-project steps below. See [Shared lead tracking](LEAD-TRACKING.md) and
+> [Current conveyancing setup](CONVEYANCING.md) for the integrated workflow.
+>
+> Git pushes do not upload private `.env` values or apply database migrations.
+> Before enabling hosted submissions, the host's selected database must have the
+> full current schema. Keep personal LiveSign test mode and credentials local;
+> configure hosted services separately for the intended environment. No production
+> SMTP/LiveSign settings are activated by this release.
+
 # Raikan Corporation — developer deployment handover
 
 Updated 2 December 2026. The application baseline is on the main branch of [rcorpo-hub/Raiken_New_V1](https://github.com/rcorpo-hub/Raiken_New_V1/tree/main). This update includes the retired-form removal, one private `.env` plus `example.env`, and retirement of the laptop-only Docker/test setup. Hosted Supabase schema, seed and the two-form cleanup have been verified; Auth configuration, Vercel environment, the first owner account and live publishing acceptance remain. The laptop-only Docker stack and synthetic integration fixtures have been retired.

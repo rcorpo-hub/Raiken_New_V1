@@ -100,10 +100,12 @@ create trigger workspace_profile after insert on auth.users for each row execute
 insert into public.profiles(id,display_name,email) select id,coalesce(raw_user_meta_data->>'display_name','Account'),email from auth.users
 on conflict(id) do update set email=excluded.email;
 
--- Lock down every exposed application table, including join and operational tables
+-- Lock down this application's tables only. Other apps may share the project.
+-- Include join and operational tables
 -- omitted by the first migration. Replace its overly broad "any staff" policy.
 do $$ declare t text; pol record; begin
- for t in select tablename from pg_tables where schemaname='public' loop
+ for t in select tablename from pg_tables where schemaname='public'
+ and tablename=any(array['profiles','roles','permissions','role_permissions','user_roles','branches','user_branch_access','application_settings','content_items','content_revisions','navigation_items','redirects','forms','form_versions','form_fields','form_bindings','form_sessions','customers','customer_contacts','customer_relationships','submissions','submission_reviews','idempotency_requests','rate_limit_buckets','file_objects','upload_intents','submission_files','notification_jobs','notification_events','services','staff_resources','appointments','appointment_attendees','appointment_requests','ticket_statuses','ticket_categories','ticket_priorities','tickets','ticket_messages','newsletter_subscriptions','audit_events','user_permissions','submission_corrections','legacy_import_batches','legacy_mappings']) loop
    execute format('alter table public.%I enable row level security',t);
    for pol in select policyname from pg_policies where schemaname='public' and tablename=t loop
      execute format('drop policy %I on public.%I',pol.policyname,t);

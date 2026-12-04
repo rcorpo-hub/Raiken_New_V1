@@ -1,24 +1,102 @@
 'use client';
-import SteppedForm from '@/components/public/SteppedForm';
-import { useFormSubmit } from '@/lib/workspace/submit-form';
-import { getApplicant } from '@/lib/workspace/applicant';
 
-import React, { useState } from 'react';
-import Link from 'next/link';
-import { ShieldCheck, CheckCircle2, AlertCircle, ArrowLeft, Send } from 'lucide-react';
+import React, {useState} from 'react';
+import {
+  BranchOfficeSelect,
+  CheckboxField,
+  CountrySelect,
+  LegacyFormShell,
+  RadioGroupField,
+  SelectField,
+  StateSelect,
+  TextField,
+} from '@/components/public/LegacyFieldPrimitives';
+import SignatureField from '@/components/public/SignatureField';
+import FileUploadField, {uploadFormFiles} from '@/components/public/FileUploadField';
+import {getApplicant} from '@/lib/workspace/applicant';
+import {useFormSubmit} from '@/lib/workspace/submit-form';
+
+type PreviousNameEntry = {
+  title: string;
+  familyName: string;
+  firstGivenName: string;
+  otherGivenNames: string;
+  typeOfName: string;
+};
+
+const emptyPrevName = (): PreviousNameEntry => ({
+  title: '',
+  familyName: '',
+  firstGivenName: '',
+  otherGivenNames: '',
+  typeOfName: '',
+});
+
+const NAME_TYPES = [
+  'Name of Birth',
+  'Maiden Name',
+  'Indigenous Name',
+  'Assumed Name (known as)',
+  'Previous Married Name',
+  'Shortened Name',
+  'Anglicised Name',
+  'Other Name',
+] as const;
+
+const INITIAL_DATA = (): Record<string, string | boolean> => ({
+  officeemail: 'r@rcorpo.com',
+  first_name: '',
+  Middle_Name: '',
+  last_name: '',
+  email: '',
+  Contact_No: '',
+  Date_of_Birth: '',
+  gender: '',
+  address_line_1: '',
+  address_line_2: '',
+  suburb: '',
+  zip_code: '',
+  state: '',
+  Passport_No: '',
+  country_of_passport: '',
+  any_other_name: 'NO',
+  Number_of_Previous_Name: '1',
+  Do_You_Have_Spouse: 'NO',
+  s_first_name: '',
+  s_last_name: '',
+  s_dob: '',
+  declaration_1: false,
+  declaration_2: false,
+  declaration_3: false,
+  declaration_4: false,
+  declaration_5: false,
+  signature: '',
+});
 
 export default function NewIndividualTaxFileNumberApplicationPage() {
   const submitForm = useFormSubmit();
-  const [formData, setFormData] = useState<Record<string, string>>({
-    branch: 'ADE',
-  });
-
+  const [formData, setFormData] = useState<Record<string, string | boolean>>(INITIAL_DATA);
+  const [previousNames, setPreviousNames] = useState<PreviousNameEntry[]>([
+    emptyPrevName(),
+    emptyPrevName(),
+    emptyPrevName(),
+  ]);
+  const [passportFiles, setPassportFiles] = useState<File[]>([]);
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [reference, setReference] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
 
-  const handleChange = (name: string, value: string) => {
-    setFormData((prev) => ({ ...prev, [name]: value }));
+  const str = (key: string) => String(formData[key] ?? '');
+  const bool = (key: string) => formData[key] === true;
+  const setVal = (key: string, value: string | boolean) =>
+    setFormData(prev => ({...prev, [key]: value}));
+
+  const hasOtherName = str('any_other_name') === 'YES';
+  const prevCount = Math.min(3, Math.max(1, Number(str('Number_of_Previous_Name')) || 1));
+  const hasSpouse = str('Do_You_Have_Spouse') === 'YES';
+
+  const updatePrevName = (idx: number, field: keyof PreviousNameEntry, val: string) => {
+    setPreviousNames(prev => prev.map((item, i) => (i === idx ? {...item, [field]: val} : item)));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -27,13 +105,34 @@ export default function NewIndividualTaxFileNumberApplicationPage() {
     setErrorMessage('');
 
     try {
+      const uploadedFiles = await uploadFormFiles('new-individual-tax-file-number-application', [
+        {fieldKey: 'Attach_copy_of_passport', files: passportFiles},
+      ]);
+
+      const cleaned: Record<string, unknown> = {...formData};
+      if (!hasOtherName) {
+        cleaned.Number_of_Previous_Name = '';
+        cleaned.previous_names = [];
+      } else {
+        cleaned.previous_names = previousNames.slice(0, prevCount);
+      }
+      if (!hasSpouse) {
+        cleaned.s_first_name = '';
+        cleaned.s_last_name = '';
+        cleaned.s_dob = '';
+      }
+      if (uploadedFiles.length) {
+        cleaned.Attach_copy_of_passport = uploadedFiles.map(f => f.originalName).join(', ');
+      }
+
       const res = await submitForm('/api/forms/new-individual-tax-file-number-application/submissions', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({
-          branch_code: formData.branch || 'ADE',
-          applicant: getApplicant(formData),
-          answers: formData,
+          branch_code: 'ADE',
+          applicant: getApplicant(cleaned),
+          answers: cleaned,
+          uploaded_files: uploadedFiles.map(f => ({fileId: f.fileId, fieldKey: f.fieldKey})),
         }),
       });
 
@@ -45,344 +144,162 @@ export default function NewIndividualTaxFileNumberApplicationPage() {
         setStatus('error');
         setErrorMessage(result.error || 'Submission failed. Please verify your entries.');
       }
-    } catch {
+    } catch (err) {
       setStatus('error');
-      setErrorMessage('A network error occurred while submitting. Please try again.');
+      setErrorMessage(err instanceof Error ? err.message : 'A network error occurred while submitting.');
     }
   };
 
   return (
-    <div className="w-full font-sans bg-[#fafafa] min-h-screen py-16 sm:py-24">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Link 
-          href="/forms" 
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#087caa] hover:underline mb-8"
-        >
-          <ArrowLeft className="w-4 h-4" /> Back to Forms Directory
-        </Link>
+    <LegacyFormShell
+      badge="Official Raikan Form 704 · 256-Bit SSL Transmission"
+      title="New Individual TFN Application"
+      status={status}
+      reference={reference}
+      errorMessage={errorMessage}
+      onReset={() => {
+        setStatus('idle');
+        setFormData(INITIAL_DATA());
+        setPreviousNames([emptyPrevName(), emptyPrevName(), emptyPrevName()]);
+        setPassportFiles([]);
+      }}
+      onSubmit={handleSubmit}
+    >
+      <fieldset className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <legend>Personal &amp; Contact Details</legend>
+        <BranchOfficeSelect value={str('officeemail')} onChange={v => setVal('officeemail', v)} />
+        <TextField label="First Name" name="first_name" required value={str('first_name')} onChange={v => setVal('first_name', v)} />
+        <TextField label="Middle Name" name="Middle_Name" required value={str('Middle_Name')} onChange={v => setVal('Middle_Name', v)} />
+        <TextField label="Last Name" name="last_name" required value={str('last_name')} onChange={v => setVal('last_name', v)} />
+        <TextField label="Email Address" name="email" type="email" required value={str('email')} onChange={v => setVal('email', v)} />
+        <TextField label="Contact No" name="Contact_No" type="tel" required value={str('Contact_No')} onChange={v => setVal('Contact_No', v)} />
+        <TextField label="Date of Birth" name="Date_of_Birth" type="date" required value={str('Date_of_Birth')} onChange={v => setVal('Date_of_Birth', v)} />
+        <SelectField label="Gender" name="gender" required value={str('gender')} options={['Male', 'Female', 'Indeterminate']} onChange={v => setVal('gender', v)} />
+      </fieldset>
 
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-100 text-[#087caa] text-xs font-semibold mb-3">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#087caa]" />
-            Official Raikan Form 704 · 256-Bit SSL Transmission
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 tracking-tight mb-2">
-            New Individual Tax File Number Application
-          </h1>
-          <div className="w-16 h-1 bg-[#087caa] mx-auto mb-4" />
-          <p className="text-sm text-gray-600 max-w-xl mx-auto">
-            Please complete the fields below. All information is handled with statutory privacy compliance.
-          </p>
+      <fieldset className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <legend>Residential Address</legend>
+        <TextField label="Address Line 1" name="address_line_1" required multiline colSpan2 value={str('address_line_1')} onChange={v => setVal('address_line_1', v)} />
+        <TextField label="Address Line 2" name="address_line_2" required multiline colSpan2 value={str('address_line_2')} onChange={v => setVal('address_line_2', v)} />
+        <TextField label="Suburb" name="suburb" value={str('suburb')} onChange={v => setVal('suburb', v)} />
+        <TextField label="Zip Code" name="zip_code" inputMode="numeric" maxLength={4} pattern="[0-9]{4}" value={str('zip_code')} onChange={v => setVal('zip_code', v)} />
+        <StateSelect label="State" name="state" value={str('state')} onChange={v => setVal('state', v)} />
+      </fieldset>
+
+      <fieldset className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <legend>Passport &amp; Previous Names</legend>
+        <TextField label="Passport No" name="Passport_No" required value={str('Passport_No')} onChange={v => setVal('Passport_No', v)} />
+        <CountrySelect label="Country of passport?" name="country_of_passport" required value={str('country_of_passport')} onChange={v => setVal('country_of_passport', v)} />
+        <div className="sm:col-span-2">
+          <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
+            Attach Copy of Passport
+          </label>
+          <FileUploadField name="Attach_copy_of_passport" files={passportFiles} onChange={setPassportFiles} />
         </div>
+        <RadioGroupField
+          label="Are you, or have you been known by, any other names?"
+          name="any_other_name"
+          required
+          value={str('any_other_name')}
+          options={['YES', 'NO']}
+          onChange={v => setVal('any_other_name', v)}
+        />
+        {hasOtherName && (
+          <>
+            <SelectField
+              label="Number of Previous Name"
+              name="Number_of_Previous_Name"
+              required
+              colSpan2
+              value={str('Number_of_Previous_Name')}
+              options={['1', '2', '3']}
+              onChange={v => setVal('Number_of_Previous_Name', v)}
+            />
+            {Array.from({length: prevCount}).map((_, idx) => (
+              <div key={idx} className="sm:col-span-2 rounded-xl border border-gray-200 bg-gray-50/70 p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <p className="sm:col-span-2 text-xs font-bold uppercase tracking-wider text-[#087caa]">
+                  Previous Name {idx + 1}
+                </p>
+                <SelectField
+                  label="Title"
+                  name={`prev_title_${idx}`}
+                  value={previousNames[idx].title}
+                  options={['Mr.', 'Mis.']}
+                  onChange={v => updatePrevName(idx, 'title', v)}
+                />
+                <TextField
+                  label="Family name"
+                  name={`prev_family_${idx}`}
+                  required={idx === 0}
+                  value={previousNames[idx].familyName}
+                  onChange={v => updatePrevName(idx, 'familyName', v)}
+                />
+                <TextField
+                  label="First given name"
+                  name={`prev_first_${idx}`}
+                  value={previousNames[idx].firstGivenName}
+                  onChange={v => updatePrevName(idx, 'firstGivenName', v)}
+                />
+                <TextField
+                  label="Other given names"
+                  name={`prev_other_${idx}`}
+                  value={previousNames[idx].otherGivenNames}
+                  onChange={v => updatePrevName(idx, 'otherGivenNames', v)}
+                />
+                <SelectField
+                  label="Type of name"
+                  name={`prev_type_${idx}`}
+                  required={idx === 0}
+                  colSpan2
+                  value={previousNames[idx].typeOfName}
+                  options={NAME_TYPES}
+                  onChange={v => updatePrevName(idx, 'typeOfName', v)}
+                />
+              </div>
+            ))}
+          </>
+        )}
+      </fieldset>
 
-        <div className="bg-white border border-gray-200 rounded-2xl p-8 sm:p-10 shadow-xs">
-          {status === 'success' ? (
-            <div className="text-center py-10">
-              <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-5">
-                <CheckCircle2 className="w-10 h-10" />
-              </div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">Form Received Successfully</h2>
-              <p className="text-sm text-gray-600 max-w-md mx-auto mb-6">
-                Your submission for <strong>New Individual Tax File Number Application</strong> has been logged with our national advisory team.
-              </p>
-              <div className="inline-block bg-gray-100 border border-gray-200 rounded-lg px-6 py-3 text-sm font-mono text-gray-800 mb-8">
-                Reference: <strong className="text-[#087caa]">{reference}</strong>
-              </div>
-              <div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStatus('idle');
-                    setFormData({ branch: 'ADE' });
-                  }}
-                  className="px-6 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider text-[#087caa] bg-cyan-50 hover:bg-cyan-100 border border-cyan-200 transition-colors"
-                >
-                  Submit Another Form
-                </button>
-              </div>
-            </div>
-          ) : (
-            <SteppedForm onSubmit={handleSubmit} className="space-y-6">
-              {status === 'error' && (
-                <div className="p-4 rounded-lg bg-rose-50 border border-rose-200 flex items-center gap-3 text-rose-800 text-sm">
-                  <AlertCircle className="w-5 h-5 shrink-0 text-rose-600" />
-                  <span>{errorMessage}</span>
-                </div>
-              )}
-
-              {/* Branch Selector */}
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                  Select Branch Office <span className="text-rose-500">*</span>
-                </label>
-                <select
-                  value={formData.branch || 'ADE'}
-                  onChange={(e) => handleChange('branch', e.target.value)}
-                  className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                >
-                  <option value="ADE">Adelaide Office (Broadview SA)</option>
-                  <option value="BNE">Brisbane Office (Pallara QLD)</option>
-                </select>
-              </div>
-
-              {/* Form Input Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Office 
-                  </label>
-                  <input
-                    type="email"
-                    value={formData['officeemail'] || ''}
-                    onChange={(e) => handleChange('officeemail', e.target.value)}
-                    placeholder="Office "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    First Name
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['first_name'] || ''}
-                    onChange={(e) => handleChange('first_name', e.target.value)}
-                    placeholder="First Name"
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Middle Name 
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['Middle_Name'] || ''}
-                    onChange={(e) => handleChange('Middle_Name', e.target.value)}
-                    placeholder="Middle Name "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Last Name
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['last_name'] || ''}
-                    onChange={(e) => handleChange('last_name', e.target.value)}
-                    placeholder="Last Name"
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    email
-                  </label>
-                  <input
-                    type="email"
-                    value={formData['email'] || ''}
-                    onChange={(e) => handleChange('email', e.target.value)}
-                    placeholder="email"
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Contact_no
-                  </label>
-                  <input
-                    type="tel"
-                    value={formData['Contact_No'] || ''}
-                    onChange={(e) => handleChange('Contact_No', e.target.value)}
-                    placeholder="Contact_no"
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    icon
-                  </label>
-                  <input
-                    type="date"
-                    value={formData['Date_of_Birth'] || ''}
-                    onChange={(e) => handleChange('Date_of_Birth', e.target.value)}
-                    placeholder="icon"
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Contact No 
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['gender'] || ''}
-                    onChange={(e) => handleChange('gender', e.target.value)}
-                    placeholder="Contact No "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Date of Birth 
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={formData['address_line_1'] || ''}
-                    onChange={(e) => handleChange('address_line_1', e.target.value)}
-                    placeholder="Date of Birth "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Gender 
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={formData['address_line_2'] || ''}
-                    onChange={(e) => handleChange('address_line_2', e.target.value)}
-                    placeholder="Gender "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Address Line 1
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['suburb'] || ''}
-                    onChange={(e) => handleChange('suburb', e.target.value)}
-                    placeholder="Address Line 1"
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Address Line 2 
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['zip_code'] || ''}
-                    onChange={(e) => handleChange('zip_code', e.target.value)}
-                    placeholder="Address Line 2 "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Suburb 
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['state'] || ''}
-                    onChange={(e) => handleChange('state', e.target.value)}
-                    placeholder="Suburb "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Zip Code 
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['Passport_No'] || ''}
-                    onChange={(e) => handleChange('Passport_No', e.target.value)}
-                    placeholder="Zip Code "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    State 
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['Attach_copy_of_passport'] || ''}
-                    onChange={(e) => handleChange('Attach_copy_of_passport', e.target.value)}
-                    placeholder="State "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Passport No 
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['country_of_passport'] || ''}
-                    onChange={(e) => handleChange('country_of_passport', e.target.value)}
-                    placeholder="Passport No "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Attach copy of Passport 
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['any_other_name'] || ''}
-                    onChange={(e) => handleChange('any_other_name', e.target.value)}
-                    placeholder="Attach copy of Passport "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Country of passport? 
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['Number_of_Previous_Name'] || ''}
-                    onChange={(e) => handleChange('Number_of_Previous_Name', e.target.value)}
-                    placeholder="Country of passport? "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Are you, or have you been known by, any other names? 
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['title'] || ''}
-                    onChange={(e) => handleChange('title', e.target.value)}
-                    placeholder="Are you, or have you been known by, any other names? "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Number of Previous Name 
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['Family_name'] || ''}
-                    onChange={(e) => handleChange('Family_name', e.target.value)}
-                    placeholder="Number of Previous Name "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-              </div>
-
-              <div className="pt-4 border-t border-gray-200">
-                <button
-                  type="submit"
-                  disabled={status === 'submitting'}
-                  className="inline-flex items-center gap-2 px-8 py-3.5 rounded-lg text-sm font-bold uppercase tracking-wider text-white bg-[#087caa] hover:bg-[#065b7d] shadow-sm transition-all disabled:opacity-70"
-                >
-                  <Send className="w-4 h-4" />
-                  {status === 'submitting' ? 'Submitting Form...' : 'Submit Form'}
-                </button>
-              </div>
-            </SteppedForm>
-          )}
+      <fieldset className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <legend>Spouse, Declarations &amp; Signature</legend>
+        <RadioGroupField
+          label="Do You Have Spouse?"
+          name="Do_You_Have_Spouse"
+          required
+          value={str('Do_You_Have_Spouse')}
+          options={['YES', 'NO']}
+          onChange={v => setVal('Do_You_Have_Spouse', v)}
+        />
+        {hasSpouse && (
+          <>
+            <TextField label="Spouse First Name" name="s_first_name" required value={str('s_first_name')} onChange={v => setVal('s_first_name', v)} />
+            <TextField label="Spouse Last Name" name="s_last_name" required value={str('s_last_name')} onChange={v => setVal('s_last_name', v)} />
+            <TextField label="Spouse Date of Birth" name="s_dob" type="date" required value={str('s_dob')} onChange={v => setVal('s_dob', v)} />
+          </>
+        )}
+        <CheckboxField name="declaration_1" required checked={bool('declaration_1')} onChange={v => setVal('declaration_1', v)}>
+          I declare that the information provided in this TFN application is true and correct.
+        </CheckboxField>
+        <CheckboxField name="declaration_2" required checked={bool('declaration_2')} onChange={v => setVal('declaration_2', v)}>
+          I confirm that I am eligible to apply for an Australian Tax File Number and have provided valid identity details.
+        </CheckboxField>
+        <CheckboxField name="declaration_3" required checked={bool('declaration_3')} onChange={v => setVal('declaration_3', v)}>
+          I authorise Raikan Corporation Pty Ltd to lodge this TFN application with the Australian Taxation Office on my behalf.
+        </CheckboxField>
+        <CheckboxField name="declaration_4" required checked={bool('declaration_4')} onChange={v => setVal('declaration_4', v)}>
+          I understand that giving false or misleading information is a serious offence under Australian law.
+        </CheckboxField>
+        <CheckboxField name="declaration_5" required checked={bool('declaration_5')} onChange={v => setVal('declaration_5', v)}>
+          I have read and agree to the Privacy Policy.
+        </CheckboxField>
+        <div className="sm:col-span-2">
+          <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
+            Signature <span className="text-rose-500">*</span>
+          </label>
+          <SignatureField name="signature" required value={str('signature')} onChange={v => setVal('signature', v)} />
         </div>
-      </div>
-    </div>
+      </fieldset>
+    </LegacyFormShell>
   );
 }

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ConveyancingRole } from '../types/index';
 import { MAX_SELECTABLE } from './form/formState';
+import FormCompletionTime from '@/components/public/FormCompletionTime';
 
 interface SetupStepProps {
   /** Current answers (null role = not chosen yet). */
@@ -77,6 +78,7 @@ export const SetupStep: React.FC<SetupStepProps> = ({
         {status}
       </div>
       <div className="rk-screen-head">
+        {!editing && <FormCompletionTime/>}
         <h1 id="setup-title" tabIndex={-1} ref={headingRef}>{editing ? 'Your property matter' : 'Let’s get started'}</h1>
       </div>
       {returningUserName && !editing && <p className="rk-welcome">Welcome back, {returningUserName}.</p>}

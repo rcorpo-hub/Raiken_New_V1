@@ -1,0 +1,142 @@
+/* Use the Information / News canvas for every public page. Inner form and
+   reading widths remain independent so their content stays comfortable. */
+.public-site .site-main {
+  --section-space: clamp(44px, 4vw, 56px);
+  --section-space-wide: clamp(56px, 5.5vw, 80px);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: clamp(18px, 3vw, 48px);
+  padding-bottom: 20px;
+}
+
+/* The shared canvas supplies the outer gutters once, rather than nesting them. */
+.public-site .site-main > :is(.creative-inner, .editorial-page) {
+  max-width: none;
+  padding-inline: 0;
+}
+
+.public-site .site-main > .paper-home {
+  margin-inline: 0;
+}
+
+.public-site .site-main > .home-image-story {
+  width: 100%;
+  max-width: none;
+  margin-top: calc(clamp(28px, 4vw, 64px) + 16px);
+}
+
+/* Space major content groups, while keeping filters, cards and form fields
+   close to the content they belong to. */
+.public-site .site-main > .creative-inner > .inner-hero {
+  padding-bottom: var(--section-space-wide);
+}
+
+.public-site .site-main > :is(.knowledge-page, .journal-page, .reading-page) > .inner-hero {
+  padding-bottom: var(--section-space);
+}
+
+.public-site .site-main > .creative-inner > :is(.library-news-note, .library-questions, .journal-library-link) {
+  margin-top: var(--section-space);
+}
+
+.public-site .site-main > .creative-inner > :is(.people-directory, .contact-offices) {
+  padding-top: var(--section-space-wide);
+}
+
+.public-site .site-main > .creative-inner > .inner-next-step {
+  margin-top: var(--section-space-wide);
+}
+
+.public-site .site-main .reading-layout .reading-next {
+  margin-top: var(--section-space);
+}
+
+.public-site .site-main > .editorial-page > .paper-page-intro {
+  margin-bottom: 32px;
+}
+
+.public-site .site-main > .editorial-page .forms-category {
+  margin-bottom: 40px;
+}
+
+.public-site .site-main > :not(.new-page),
+.public-site .site-main > :not(.new-page) > [class*="max-w-"] {
+  padding-inline: 0;
+}
+
+.public-site .conveyancing-page .rk-app {
+  padding-inline: 0;
+}
+
+.public-site .conveyancing-page .conveyancing-back {
+  max-width: 960px;
+  padding-inline: 0;
+}
+
+/* Home artwork and type should stop scaling when its content canvas stops. */
+@media (min-width: 1100px) and (min-aspect-ratio: 4/3) {
+  .public-site:has(.home-split) {
+    --home-u: min(.065104167vw, .12755102svh, .9375px);
+    --home-space: max(24px, calc(47 * var(--home-u)));
+    --home-tab-height: max(46px, calc(55 * var(--home-u)));
+  }
+
+  .public-site .site-main > .home-split {
+    min-height: min(calc(100svh - var(--home-header)), 800px);
+  }
+
+  .public-site .home-split .folder-panel {
+    height: min(680px, max(400px, calc(100svh - var(--home-header) - var(--home-space) - var(--home-space) - var(--home-tab-height))));
+  }
+}
+
+/* A large monitor needs a wider homepage composition than an article page.
+   Grow gradually beyond laptop widths, keeping the approved type/art sizes. */
+@media (min-width: 1600px) {
+  .public-site:has(.home-split) {
+    --home-header: 112px;
+  }
+
+  .public-site:has(.home-split) :is(.site-main, .site-header .header-inner) {
+    max-width: clamp(1440px, calc(100vw - 160px), 1920px);
+    margin-inline: auto;
+  }
+
+  .public-site:has(.home-split) .site-header .header-inner {
+    padding-inline: 48px;
+  }
+
+  .public-site .site-main > .home-split {
+    min-height: 0;
+    padding-block: 48px 32px;
+    grid-template-columns: minmax(360px, .8fr) minmax(0, 1.5fr);
+    align-content: start;
+  }
+
+  .public-site .home-split .folder-panel {
+    height: clamp(500px, 32vw, 620px);
+  }
+
+  .public-site .home-split .home-pen {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .public-site .site-main {
+    --section-space: 40px;
+    --section-space-wide: 52px;
+    padding-inline: 20px;
+    padding-bottom: 12px;
+  }
+
+  .public-site .site-main > .home-image-story {
+    margin-top: 44px;
+  }
+
+  .public-site .site-main > .editorial-page .forms-category {
+    margin-bottom: 32px;
+  }
+}

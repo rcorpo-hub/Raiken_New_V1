@@ -1,5 +1,6 @@
 'use client';
 import SteppedForm from '@/components/public/SteppedForm';
+import SignatureField from '@/components/public/SignatureField';
 import { useFormSubmit } from '@/lib/workspace/submit-form';
 import { getApplicant } from '@/lib/workspace/applicant';
 
@@ -354,6 +355,9 @@ export default function RentalPropertySummaryPage() {
                       <label className="block text-xs font-medium text-gray-700 mb-1">Postcode</label>
                       <input
                         type="text"
+                        inputMode="numeric"
+                        maxLength={4}
+                        pattern="[0-9]{4}"
                         value={formData.Postcode}
                         onChange={(e) => handleChange('Postcode', e.target.value)}
                         placeholder="5000"
@@ -365,6 +369,8 @@ export default function RentalPropertySummaryPage() {
                     <label className="block text-xs font-medium text-gray-700 mb-1">Weeks Rented in Tax Year</label>
                     <input
                       type="number"
+                      min={0}
+                      max={52}
                       value={formData.Number_of_Weeks_Property_Was_rented}
                       onChange={(e) => handleChange('Number_of_Weeks_Property_Was_rented', e.target.value)}
                       placeholder="52"
@@ -375,6 +381,9 @@ export default function RentalPropertySummaryPage() {
                     <label className="block text-xs font-medium text-gray-700 mb-1">Ownership Percentage (%)</label>
                     <input
                       type="number"
+                      min={0}
+                      max={100}
+                      step="any"
                       value={formData.Ownership_}
                       onChange={(e) => handleChange('Ownership_', e.target.value)}
                       placeholder="100"
@@ -586,15 +595,13 @@ export default function RentalPropertySummaryPage() {
                     I declare that the information provided in this rental property summary is complete and correct to the best of my knowledge and that all expenses claimed were incurred in earning rental income.
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">Full Name / Electronic Signature *</label>
-                      <input
-                        type="text"
+                    <div className="sm:col-span-2">
+                      <label className="block text-xs font-medium text-gray-700 mb-1">Declaration Signature *</label>
+                      <SignatureField
+                        name="signature"
                         required
                         value={formData.signature}
-                        onChange={(e) => handleChange('signature', e.target.value)}
-                        placeholder="Type Full Name to Sign"
-                        className="w-full bg-white border border-gray-300 rounded-lg px-3.5 py-2 text-sm text-gray-900 font-serif italic focus:outline-none focus:border-[#087caa]"
+                        onChange={(val) => handleChange('signature', val)}
                       />
                     </div>
                     <div>

@@ -6,7 +6,7 @@ import {useState} from 'react';
 import {LayoutDashboard,Files,Users,CalendarDays,FolderLock,ChartNoAxesCombined,PanelsTopLeft,ListChecks,UserCog,History,Database,Settings,ArrowUpRight,Menu,X,ShieldCheck} from 'lucide-react';
 import {workspaceModules,type AdminAccess} from '@/lib/workspace/config';
 import SignOut from './SignOut';
-const icons={overview:LayoutDashboard,submissions:Files,customers:Users,appointments:CalendarDays,documents:FolderLock,reports:ChartNoAxesCombined,content:PanelsTopLeft,forms:ListChecks,staff:UserCog,audit:History,migration:Database,settings:Settings};
+const icons={overview:LayoutDashboard,submissions:Files,leads:ChartNoAxesCombined,customers:Users,appointments:CalendarDays,documents:FolderLock,reports:ChartNoAxesCombined,content:PanelsTopLeft,forms:ListChecks,staff:UserCog,audit:History,migration:Database,settings:Settings};
 export default function AdminShell({access,children}:{access:AdminAccess;children:React.ReactNode}){
  const path=usePathname();const [open,setOpen]=useState(false);
  return <div className="admin-workspace"><a href="#admin-main" className="admin-skip">Skip to workspace</a>

@@ -177,6 +177,7 @@ export default function AppointmentBookingPage() {
                   <input
                     type="text"
                     required
+                    maxLength={200}
                     placeholder="Full Name"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -190,6 +191,7 @@ export default function AppointmentBookingPage() {
                   <input
                     type="email"
                     required
+                    maxLength={254}
                     placeholder="email@example.com"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -205,6 +207,9 @@ export default function AppointmentBookingPage() {
                 <input
                   type="tel"
                   required
+                  minLength={6}
+                  maxLength={30}
+                  pattern="[+()0-9\s.\-]{5,30}"
                   placeholder="0400 000 000"
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}

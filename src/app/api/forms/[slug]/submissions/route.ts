@@ -5,12 +5,14 @@ import {intakeSchema,managedFormSchema,validateAnswers,validateJsonBounds} from 
 import {encryptAnswers} from '@/lib/workspace/encryption';
 import {validateLegacy} from '@/lib/workspace/legacy-validation';
 import {isRemovedForm} from '@/lib/workspace/form-availability';
+import {finalizeSubmissionUploads} from '@/lib/workspace/uploads';
+import {buildGeneralFormAdminEmail,dispatchSubmissionEmails,type UploadedEmailFile} from '@/lib/workspace/mail';
 
 export async function POST(request:Request,{params}:{params:Promise<{slug:string}>}){try{
  checkOrigin(request);const {slug}=await params;if(!/^[a-z0-9-]{1,100}$/.test(slug))throw new HttpError(404,'Form not found.');
  if(isRemovedForm(slug))throw new HttpError(404,'This form is no longer available.');
  if(slug==='conveyancing-intake')throw new HttpError(404,'Use the new conveyancing form at /nc.');
- const raw=await readBoundedJson(request);if(!validateJsonBounds(raw))throw new HttpError(400,'Invalid or excessive submission data.');
+ const raw=await readBoundedJson(request,400000);if(!validateJsonBounds(raw))throw new HttpError(400,'Invalid or excessive submission data.');
  const input=intakeSchema.safeParse(raw);if(!input.success)throw new HttpError(400,'Check the applicant details and form answers.');
  const value=input.data;const db=createPrivilegedClient();
  const ip=process.env.VERCEL==='1'?request.headers.get('x-vercel-forwarded-for')?.split(',')[0]||'unknown':'local';
@@ -18,7 +20,7 @@ export async function POST(request:Request,{params}:{params:Promise<{slug:string
  if(limitError)throw new HttpError(503,'Submissions are temporarily unavailable. Your form has not been received.');
  if(!allowed)throw new HttpError(429,'Too many attempts. Please try again in a minute.');
  const [{data:form,error:formError},{data:branch}]=await Promise.all([
-   db.from('forms').select('id,current_version_id').eq('slug',slug).eq('status','published').maybeSingle(),
+   db.from('forms').select('id,title,current_version_id').eq('slug',slug).eq('status','published').maybeSingle(),
    db.from('branches').select('id').eq('code',value.branch_code).eq('active',true).maybeSingle(),
  ]);
  if(formError||!form?.current_version_id||!branch)throw new HttpError(503,'This form is not ready to accept submissions. Nothing has been recorded.');
@@ -47,5 +49,25 @@ export async function POST(request:Request,{params}:{params:Promise<{slug:string
  });
  if(error){if(error.code==='23505')throw new HttpError(409,'This retry identifier was already used for different answers.');throw new HttpError(503,'Your form could not be saved. Please try again.');}
  if(!accepted?.id)throw new HttpError(503,'Your form has not been recorded. Please try again.');
+ let uploadedFiles:UploadedEmailFile[]=[];
+ if(value.uploaded_files?.length){
+   uploadedFiles=await finalizeSubmissionUploads(db,accepted.id,value.uploaded_files);
+ }
+ try{
+   const emailPayload=buildGeneralFormAdminEmail({
+     submissionId:accepted.id,
+     formSlug:slug,
+     formTitle:form.title||slug,
+     reference:accepted.reference,
+     branchCode:value.branch_code,
+     applicant:value.applicant,
+     answers,
+     schema:version.schema_json,
+     uploadedFiles,
+   });
+   await dispatchSubmissionEmails(db,emailPayload);
+ }catch{
+   console.error('Form submission email notification failed.');
+ }
  return Response.json({success:true,reference:accepted.reference,status:'received',submission_id:accepted.id,message:'Your submission has been recorded. Our team will review it.'},{headers:{'Cache-Control':'no-store'}});
 }catch(error){return errorResponse(error);}}

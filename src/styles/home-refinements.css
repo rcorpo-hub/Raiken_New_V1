@@ -218,3 +218,12 @@
  .public-site:has(.home-split) .home-split > .next-step p { font-size: max(10px, calc(max(18px, calc(21 * var(--home-u))) - 2px));
  }
 }
+
+/* Client review: a quieter headline and slightly smaller service illustrations. */
+.public-site:has(.home-split) .home-split .paper-hero h1 {
+  font-size: clamp(40px, 7vw, 62px);
+}
+
+.public-site .home-split .folder-documents {
+  scale: .88;
+}

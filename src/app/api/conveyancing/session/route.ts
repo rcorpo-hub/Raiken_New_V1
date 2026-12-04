@@ -5,13 +5,17 @@ import {checkOrigin,readBoundedJson,errorResponse,HttpError} from '@/lib/workspa
 import {encryptAnswers,decryptAnswers} from '@/lib/workspace/encryption';
 import {sessionInput} from '@/lib/conveyancing/schema';
 import {ownedSession,sessionCredential,newCredential,sessionCookie,throttle} from '@/lib/conveyancing/session';
+import {bindQuoteAttribution} from '@/lib/conveyancing/attribution';
 const headers={'Cache-Control':'private, no-store'};
 export async function POST(request:Request){try{
  checkOrigin(request);await throttle(request,'session',60);
  const input=z.object({startNew:z.boolean().optional()}).strict().safeParse(await readBoundedJson(request,1024));if(!input.success)throw new HttpError(400,'Invalid session request.');
  if(!input.data.startNew&&sessionCredential(request)){
-  try{const {session:s}=await ownedSession(request);
-   if(!s.submitted_submission_id)return Response.json({id:s.id,revision:s.revision,currentStep:s.current_step,partyIndex:s.party_index,formData:s.answers_ciphertext?decryptAnswers(s.answers_ciphertext,s.encryption_meta,'conveyancing-draft:'+s.id):null,hasAnswers:!!s.answers_ciphertext,updatedAt:s.answers_ciphertext?s.updated_at:null},{headers});
+  try{const {db,session:s,credential}=await ownedSession(request);
+   const attribution=!s.submitted_submission_id?await bindQuoteAttribution(request,db,s.id,credential.tokenHash):undefined;
+   // A link for another enquiry starts a separate form. Never silently credit
+   // the old enquiry or reveal an earlier customer's saved answers through it.
+   if(!s.submitted_submission_id&&attribution!=='different_enquiry')return Response.json({id:s.id,revision:s.revision,currentStep:s.current_step,partyIndex:s.party_index,formData:s.answers_ciphertext?decryptAnswers(s.answers_ciphertext,s.encryption_meta,'conveyancing-draft:'+s.id):null,hasAnswers:!!s.answers_ciphertext,updatedAt:s.answers_ciphertext?s.updated_at:null},{headers});
   }catch(error){if(!(error instanceof HttpError)||error.status===503)throw error;}
  }
  const db=createPrivilegedClient();const {data:form,error}=await db.from('forms').select('current_version_id').eq('slug','conveyancing-intake').eq('status','published').maybeSingle();
@@ -19,6 +23,7 @@ export async function POST(request:Request){try{
  const id=randomUUID(),credential=newCredential();
  const {error:saveError}=await db.from('conveyancing_sessions').insert({id,token_hash:credential.tokenHash,form_version_id:form.current_version_id});
  if(saveError)throw new HttpError(503,'Your form session could not be created.');
+ await bindQuoteAttribution(request,db,id,credential.tokenHash);
  const secure=new URL(request.url).protocol==='https:'?'; Secure':'';
  return Response.json({id,revision:0,currentStep:1,partyIndex:0,formData:null,hasAnswers:false,updatedAt:null},{headers:{...headers,'Set-Cookie':sessionCookie+'='+id+'.'+credential.token+'; Path=/api/conveyancing; HttpOnly; SameSite=Strict; Max-Age=86400'+secure}});
 }catch(error){return errorResponse(error);}}

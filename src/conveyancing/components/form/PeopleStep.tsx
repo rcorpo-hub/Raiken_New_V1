@@ -92,9 +92,7 @@ export const PeopleStep: React.FC<PeopleStepProps> = ({
           label="Phone number"
           required
           hint="Needed for the identity check."
-          countryCode={party.phoneCountryCode || '+61'}
           phoneNumber={party.mobile}
-          onCountryCodeChange={update('phoneCountryCode')}
           onPhoneChange={update('mobile')}
           error={errors[id('mobile')]}
         />

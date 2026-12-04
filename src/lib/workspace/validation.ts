@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isValidCalendarDate, isValidEmail, isValidNumeric, isValidPhone } from './field-rules';
 
 const key = z.string().regex(/^[a-zA-Z][a-zA-Z0-9_-]{0,199}$/);
 export const fieldSchema = z.object({
@@ -34,9 +35,10 @@ export function validateAnswers(definition: ManagedForm, input: Record<string, u
     }
     if(value===undefined || (typeof value==='string'&&!value.trim())) { if(field.required) errors[field.key]='This field is required.'; else result[field.key]=''; continue; }
     if(typeof value!=='string' || value.length>12000) { errors[field.key]='Enter a valid value.'; continue; }
-    if(field.type==='email' && !z.email().safeParse(value).success) errors[field.key]='Enter a valid email address.';
-    else if(field.type==='date' && (!/^\d{4}-\d{2}-\d{2}$/.test(value)||!Number.isFinite(Date.parse(value))||new Date(value).toISOString().slice(0,10)!==value)) errors[field.key]='Enter a valid date.';
-    else if(field.type==='number' && !Number.isFinite(Number(value))) errors[field.key]='Enter a valid number.';
+    if(field.type==='email' && !isValidEmail(value)) errors[field.key]='Enter a valid email address.';
+    else if(field.type==='tel' && !isValidPhone(value)) errors[field.key]='Enter a valid phone number.';
+    else if(field.type==='date' && !isValidCalendarDate(value)) errors[field.key]='Enter a valid date.';
+    else if(field.type==='number' && !isValidNumeric(value)) errors[field.key]='Enter a valid number.';
     else if(field.type==='select' && !field.options.some(option=>option.value===value)) errors[field.key]='Choose an available option.';
     else result[field.key]=value;
   }
@@ -47,12 +49,16 @@ export const intakeSchema=z.object({
   branch_code:z.enum(['ADE','BNE']).default('ADE'),
   applicant:z.object({name:z.string().trim().max(200),email:z.union([z.email().max(254),z.literal('')]),phone:z.string().max(60).optional()}),
   answers:z.record(z.string().max(200),z.unknown()).refine(x=>Object.keys(x).length<=250,'Too many fields'),
+  uploaded_files:z.array(z.object({fileId:z.uuid(),fieldKey:z.string().regex(/^[a-zA-Z0-9_-]{1,200}$/)})).max(20).optional(),
   version_id:z.uuid().optional(),idempotency_key:z.string().regex(/^[a-zA-Z0-9-]{16,100}$/).optional(),
 });
 
 export function validateJsonBounds(value:unknown,depth=0, budget={remaining:4000}):boolean {
   if(depth>8 || --budget.remaining<0) return false;
-  if(typeof value==='string') return value.length<=24000;
+  if(typeof value==='string') {
+    if(value.startsWith('data:image/png;base64,')) return value.length<=260000;
+    return value.length<=24000;
+  }
   if(value===null || typeof value==='boolean') return true;
   if(typeof value==='number') return Number.isFinite(value);
   if(Array.isArray(value)) return value.length<=200 && value.every(x=>validateJsonBounds(x,depth+1,budget));

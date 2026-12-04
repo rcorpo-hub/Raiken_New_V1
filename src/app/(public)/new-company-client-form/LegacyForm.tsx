@@ -1,39 +1,111 @@
 'use client';
-import SteppedForm from '@/components/public/SteppedForm';
-import { useFormSubmit } from '@/lib/workspace/submit-form';
-import { getApplicant } from '@/lib/workspace/applicant';
 
-import React, { useState } from 'react';
-import Link from 'next/link';
-import { ShieldCheck, CheckCircle2, AlertCircle, ArrowLeft, Send } from 'lucide-react';
+import React, {useState} from 'react';
+import {
+  BranchOfficeSelect,
+  CheckboxField,
+  LegacyFormShell,
+  RadioGroupField,
+  SelectField,
+  StateSelect,
+  TextField,
+} from '@/components/public/LegacyFieldPrimitives';
+import SignatureField from '@/components/public/SignatureField';
+import {getApplicant} from '@/lib/workspace/applicant';
+import {useFormSubmit} from '@/lib/workspace/submit-form';
+
+const SERVICES_OPTIONS = [
+  'Company Tax Return',
+  'Individual Tax Returns of individuals related with company',
+  'Quarterly GST Return / Annual GST Return',
+  'Bookkeeping',
+  'Payroll',
+  'ASIC Services',
+] as const;
+
+const INITIAL_DATA = (): Record<string, string | boolean | string[]> => ({
+  Select_Branch_Office: 'r@rcorpo.com',
+  Company_Name: '',
+  ABN: '',
+  ACN: '',
+  Address_Line_1: '',
+  Address_Line_2: '',
+  suburb: '',
+  zipcode: '',
+  state: '',
+  Contact_Person: '',
+  Contact_No: '',
+  Email_Address: '',
+  Position_Held: '',
+  Services_Required: [] as string[],
+  previous_accountant: 'NO',
+  prev_acc_company: '',
+  prev_acc_contact_person: '',
+  prev_acc_phone: '',
+  prev_acc_email: '',
+  prev_acc_addr_1: '',
+  prev_acc_addr_2: '',
+  prev_acc_suburb: '',
+  prev_acc_zipcode: '',
+  prev_acc_state: '',
+  fee_payment: '',
+  terms_accepted: false,
+  date_1: '',
+  Authorizes_Ms_Raikan_Corporation_Pty_Ltd: false,
+  field_UmEox: false,
+  signature: '',
+  Name: '',
+  Position: '',
+  Date: new Date().toISOString().slice(0, 10),
+});
 
 export default function NewCompanyClientFormPage() {
   const submitForm = useFormSubmit();
-  const [formData, setFormData] = useState<Record<string, string>>({
-    branch: 'ADE',
-  });
-
+  const [formData, setFormData] = useState<Record<string, string | boolean | string[]>>(INITIAL_DATA);
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [reference, setReference] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
 
-  const handleChange = (name: string, value: string) => {
-    setFormData((prev) => ({ ...prev, [name]: value }));
+  const str = (key: string) => String(formData[key] ?? '');
+  const bool = (key: string) => formData[key] === true;
+  const services = Array.isArray(formData.Services_Required) ? formData.Services_Required : [];
+  const setVal = (key: string, value: string | boolean | string[]) =>
+    setFormData(prev => ({...prev, [key]: value}));
+
+  const hasPrevAccountant = str('previous_accountant') === 'YES';
+
+  const toggleService = (service: string) => {
+    const next = services.includes(service)
+      ? services.filter(s => s !== service)
+      : [...services, service];
+    setVal('Services_Required', next);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!services.length) {
+      setStatus('error');
+      setErrorMessage('Please select at least one option under Services Required.');
+      return;
+    }
     setStatus('submitting');
     setErrorMessage('');
 
     try {
+      const cleaned: Record<string, unknown> = {...formData};
+      if (!hasPrevAccountant) {
+        for (const k of ['prev_acc_company', 'prev_acc_contact_person', 'prev_acc_phone', 'prev_acc_email', 'prev_acc_addr_1', 'prev_acc_addr_2', 'prev_acc_suburb', 'prev_acc_zipcode', 'prev_acc_state']) {
+          cleaned[k] = '';
+        }
+      }
+
       const res = await submitForm('/api/forms/new-company-client-form/submissions', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({
-          branch_code: formData.branch || 'ADE',
-          applicant: getApplicant(formData),
-          answers: formData,
+          branch_code: 'ADE',
+          applicant: getApplicant(cleaned),
+          answers: cleaned,
         }),
       });
 
@@ -51,338 +123,108 @@ export default function NewCompanyClientFormPage() {
     }
   };
 
+  const personLabel = str('Contact_Person') || '[Contact Person]';
+  const companyLabel = str('Company_Name') || '[Company Name]';
+
   return (
-    <div className="w-full font-sans bg-[#fafafa] min-h-screen py-16 sm:py-24">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Link 
-          href="/forms" 
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#087caa] hover:underline mb-8"
-        >
-          <ArrowLeft className="w-4 h-4" /> Back to Forms Directory
-        </Link>
+    <LegacyFormShell
+      badge="Official Raikan Form 716 · 256-Bit SSL Transmission"
+      title="New Company Client Form"
+      status={status}
+      reference={reference}
+      errorMessage={errorMessage}
+      onReset={() => {
+        setStatus('idle');
+        setFormData(INITIAL_DATA());
+      }}
+      onSubmit={handleSubmit}
+    >
+      <fieldset className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <legend>Company &amp; Primary Contact</legend>
+        <BranchOfficeSelect name="Select_Branch_Office" value={str('Select_Branch_Office')} onChange={v => setVal('Select_Branch_Office', v)} />
+        <TextField label="Company Name" name="Company_Name" required value={str('Company_Name')} onChange={v => setVal('Company_Name', v)} />
+        <TextField label="ABN (i.e. 12 345 678 123)" name="ABN" required inputMode="numeric" minLength={11} maxLength={15} pattern="[0-9\s-]{11,15}" placeholder="12 345 678 123" value={str('ABN')} onChange={v => setVal('ABN', v)} />
+        <TextField label="ACN (i.e. 345 678 123)" name="ACN" required inputMode="numeric" minLength={9} maxLength={12} pattern="[0-9\s-]{9,12}" placeholder="345 678 123" value={str('ACN')} onChange={v => setVal('ACN', v)} />
+        <TextField label="Address Line 1" name="Address_Line_1" required multiline colSpan2 value={str('Address_Line_1')} onChange={v => setVal('Address_Line_1', v)} />
+        <TextField label="Address Line 2" name="Address_Line_2" multiline colSpan2 value={str('Address_Line_2')} onChange={v => setVal('Address_Line_2', v)} />
+        <TextField label="Suburb" name="suburb" value={str('suburb')} onChange={v => setVal('suburb', v)} />
+        <TextField label="Zipcode" name="zipcode" inputMode="numeric" maxLength={4} pattern="[0-9]{4}" value={str('zipcode')} onChange={v => setVal('zipcode', v)} />
+        <StateSelect label="State" name="state" value={str('state')} onChange={v => setVal('state', v)} />
+        <TextField label="Contact Person" name="Contact_Person" required value={str('Contact_Person')} onChange={v => setVal('Contact_Person', v)} />
+        <TextField label="Contact No" name="Contact_No" type="tel" required value={str('Contact_No')} onChange={v => setVal('Contact_No', v)} />
+        <TextField label="Email Address" name="Email_Address" type="email" required value={str('Email_Address')} onChange={v => setVal('Email_Address', v)} />
+        <SelectField label="Position Held" name="Position_Held" value={str('Position_Held')} options={['Director', 'Shareholder', 'Public Officer']} onChange={v => setVal('Position_Held', v)} />
+      </fieldset>
 
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-100 text-[#087caa] text-xs font-semibold mb-3">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#087caa]" />
-            Official Raikan Form 716 · 256-Bit SSL Transmission
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 tracking-tight mb-2">
-            New Company Client Form
-          </h1>
-          <div className="w-16 h-1 bg-[#087caa] mx-auto mb-4" />
-          <p className="text-sm text-gray-600 max-w-xl mx-auto">
-            Please complete the fields below. All information is handled with statutory privacy compliance.
-          </p>
+      <fieldset className="grid grid-cols-1 gap-3">
+        <legend>Services Required *</legend>
+        {SERVICES_OPTIONS.map(service => (
+          <CheckboxField
+            key={service}
+            name="Services_Required"
+            checked={services.includes(service)}
+            onChange={() => toggleService(service)}
+          >
+            {service}
+          </CheckboxField>
+        ))}
+      </fieldset>
+
+      <fieldset className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <legend>Previous Accountant &amp; Fee Payment</legend>
+        <RadioGroupField
+          label="Did you have a previous accountant for this company?"
+          name="previous_accountant"
+          required
+          value={str('previous_accountant')}
+          options={['YES', 'NO']}
+          onChange={v => setVal('previous_accountant', v)}
+        />
+        {hasPrevAccountant && (
+          <>
+            <TextField label="Previous Accountant — Name of Company" name="prev_acc_company" required value={str('prev_acc_company')} onChange={v => setVal('prev_acc_company', v)} />
+            <TextField label="Previous Accountant — Contact Person" name="prev_acc_contact_person" value={str('prev_acc_contact_person')} onChange={v => setVal('prev_acc_contact_person', v)} />
+            <TextField label="Previous Accountant — Contact No" name="prev_acc_phone" type="tel" required value={str('prev_acc_phone')} onChange={v => setVal('prev_acc_phone', v)} />
+            <TextField label="Previous Accountant — Email Address" name="prev_acc_email" type="email" required value={str('prev_acc_email')} onChange={v => setVal('prev_acc_email', v)} />
+            <TextField label="Previous Accountant — Address Line 1" name="prev_acc_addr_1" required multiline colSpan2 value={str('prev_acc_addr_1')} onChange={v => setVal('prev_acc_addr_1', v)} />
+            <TextField label="Previous Accountant — Address Line 2" name="prev_acc_addr_2" multiline colSpan2 value={str('prev_acc_addr_2')} onChange={v => setVal('prev_acc_addr_2', v)} />
+            <TextField label="Previous Accountant — Suburb" name="prev_acc_suburb" required value={str('prev_acc_suburb')} onChange={v => setVal('prev_acc_suburb', v)} />
+            <TextField label="Previous Accountant — Zipcode" name="prev_acc_zipcode" required inputMode="numeric" maxLength={4} pattern="[0-9]{4}" value={str('prev_acc_zipcode')} onChange={v => setVal('prev_acc_zipcode', v)} />
+            <StateSelect label="Previous Accountant — State" name="prev_acc_state" value={str('prev_acc_state')} onChange={v => setVal('prev_acc_state', v)} />
+          </>
+        )}
+        <RadioGroupField
+          label="Would you like to pay fees"
+          name="fee_payment"
+          required
+          value={str('fee_payment')}
+          options={['Upfront', 'Monthly Direct Debit', 'Pay As You Go']}
+          onChange={v => setVal('fee_payment', v)}
+        />
+      </fieldset>
+
+      <fieldset className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <legend>Terms, Authorisation &amp; Signature</legend>
+        <CheckboxField name="terms_accepted" required checked={bool('terms_accepted')} onChange={v => setVal('terms_accepted', v)}>
+          Yes, I Accept All Terms &amp; Conditions
+        </CheckboxField>
+        <TextField label="Terms Date" name="date_1" type="date" value={str('date_1')} onChange={v => setVal('date_1', v)} />
+        <CheckboxField name="Authorizes_Ms_Raikan_Corporation_Pty_Ltd" required checked={bool('Authorizes_Ms_Raikan_Corporation_Pty_Ltd')} onChange={v => setVal('Authorizes_Ms_Raikan_Corporation_Pty_Ltd', v)}>
+          I do hereby agree and authorizes M/s Raikan Corporation Pty Ltd (Mr. Bhavesh Chaudhari) to act and manage my tax (ato) AND ASIC related affairs until further written instructions to revoke this authorization.
+        </CheckboxField>
+        <CheckboxField name="field_UmEox" required checked={bool('field_UmEox')} onChange={v => setVal('field_UmEox', v)}>
+          I <strong>{personLabel}</strong> do hereby declare and confirm as signing person that I have authority to act on behalf of <strong>{companyLabel}</strong> including appointment of accountant etc.
+        </CheckboxField>
+        <div className="sm:col-span-2">
+          <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
+            Signature <span className="text-rose-500">*</span>
+          </label>
+          <SignatureField name="signature" required value={str('signature')} onChange={v => setVal('signature', v)} />
         </div>
-
-        <div className="bg-white border border-gray-200 rounded-2xl p-8 sm:p-10 shadow-xs">
-          {status === 'success' ? (
-            <div className="text-center py-10">
-              <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-5">
-                <CheckCircle2 className="w-10 h-10" />
-              </div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">Form Received Successfully</h2>
-              <p className="text-sm text-gray-600 max-w-md mx-auto mb-6">
-                Your submission for <strong>New Company Client Form</strong> has been logged with our national advisory team.
-              </p>
-              <div className="inline-block bg-gray-100 border border-gray-200 rounded-lg px-6 py-3 text-sm font-mono text-gray-800 mb-8">
-                Reference: <strong className="text-[#087caa]">{reference}</strong>
-              </div>
-              <div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStatus('idle');
-                    setFormData({ branch: 'ADE' });
-                  }}
-                  className="px-6 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider text-[#087caa] bg-cyan-50 hover:bg-cyan-100 border border-cyan-200 transition-colors"
-                >
-                  Submit Another Form
-                </button>
-              </div>
-            </div>
-          ) : (
-            <SteppedForm onSubmit={handleSubmit} className="space-y-6">
-              {status === 'error' && (
-                <div className="p-4 rounded-lg bg-rose-50 border border-rose-200 flex items-center gap-3 text-rose-800 text-sm">
-                  <AlertCircle className="w-5 h-5 shrink-0 text-rose-600" />
-                  <span>{errorMessage}</span>
-                </div>
-              )}
-
-              {/* Branch Selector */}
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                  Select Branch Office <span className="text-rose-500">*</span>
-                </label>
-                <select
-                  value={formData.branch || 'ADE'}
-                  onChange={(e) => handleChange('branch', e.target.value)}
-                  className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                >
-                  <option value="ADE">Adelaide Office (Broadview SA)</option>
-                  <option value="BNE">Brisbane Office (Pallara QLD)</option>
-                </select>
-              </div>
-
-              {/* Form Input Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Office 
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['Select_Branch_Office'] || ''}
-                    onChange={(e) => handleChange('Select_Branch_Office', e.target.value)}
-                    placeholder="Office "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Company Name 
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['Company_Name'] || ''}
-                    onChange={(e) => handleChange('Company_Name', e.target.value)}
-                    placeholder="Company Name "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    ABN 
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['ABN'] || ''}
-                    onChange={(e) => handleChange('ABN', e.target.value)}
-                    placeholder="ABN "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    ACN 
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['ACN'] || ''}
-                    onChange={(e) => handleChange('ACN', e.target.value)}
-                    placeholder="ACN "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Address Line 1 
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={formData['Address_Line_1'] || ''}
-                    onChange={(e) => handleChange('Address_Line_1', e.target.value)}
-                    placeholder="Address Line 1 "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Address Line 2 
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={formData['Address_Line_2'] || ''}
-                    onChange={(e) => handleChange('Address_Line_2', e.target.value)}
-                    placeholder="Address Line 2 "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Suburb 
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['suburb'] || ''}
-                    onChange={(e) => handleChange('suburb', e.target.value)}
-                    placeholder="Suburb "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Zipcode
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['zipcode'] || ''}
-                    onChange={(e) => handleChange('zipcode', e.target.value)}
-                    placeholder="Zipcode"
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    State 
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['state'] || ''}
-                    onChange={(e) => handleChange('state', e.target.value)}
-                    placeholder="State "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Contact Person 
-                  </label>
-                  <input
-                    type="tel"
-                    value={formData['Contact_Person'] || ''}
-                    onChange={(e) => handleChange('Contact_Person', e.target.value)}
-                    placeholder="Contact Person "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Contact No 
-                  </label>
-                  <input
-                    type="tel"
-                    value={formData['Contact_No'] || ''}
-                    onChange={(e) => handleChange('Contact_No', e.target.value)}
-                    placeholder="Contact No "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Email Address 
-                  </label>
-                  <input
-                    type="email"
-                    value={formData['Email_Address'] || ''}
-                    onChange={(e) => handleChange('Email_Address', e.target.value)}
-                    placeholder="Email Address "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Position_held
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['Position_Held'] || ''}
-                    onChange={(e) => handleChange('Position_Held', e.target.value)}
-                    placeholder="Position_held"
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    icon
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['Services_Required'] || ''}
-                    onChange={(e) => handleChange('Services_Required', e.target.value)}
-                    placeholder="icon"
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Position Held 
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['Authorizes_Ms_Raikan_Corporation_Pty_Ltd'] || ''}
-                    onChange={(e) => handleChange('Authorizes_Ms_Raikan_Corporation_Pty_Ltd', e.target.value)}
-                    placeholder="Position Held "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Services Required 
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['field_UmEox'] || ''}
-                    onChange={(e) => handleChange('field_UmEox', e.target.value)}
-                    placeholder="Services Required "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Authorizes M/s Raikan Corporation Pty Ltd 
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['hidden_1'] || ''}
-                    onChange={(e) => handleChange('hidden_1', e.target.value)}
-                    placeholder="Authorizes M/s Raikan Corporation Pty Ltd "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Authorizes M/s Raikan Corporation Pty Ltd 
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['signature'] || ''}
-                    onChange={(e) => handleChange('signature', e.target.value)}
-                    placeholder="Authorizes M/s Raikan Corporation Pty Ltd "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Authorizes 
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['Name'] || ''}
-                    onChange={(e) => handleChange('Name', e.target.value)}
-                    placeholder="Authorizes "
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                    Signature
-                  </label>
-                  <input
-                    type="text"
-                    value={formData['Position'] || ''}
-                    onChange={(e) => handleChange('Position', e.target.value)}
-                    placeholder="Signature"
-                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-900 focus:bg-white focus:outline-none focus:border-[#087caa]"
-                  />
-                </div>
-              </div>
-
-              <div className="pt-4 border-t border-gray-200">
-                <button
-                  type="submit"
-                  disabled={status === 'submitting'}
-                  className="inline-flex items-center gap-2 px-8 py-3.5 rounded-lg text-sm font-bold uppercase tracking-wider text-white bg-[#087caa] hover:bg-[#065b7d] shadow-sm transition-all disabled:opacity-70"
-                >
-                  <Send className="w-4 h-4" />
-                  {status === 'submitting' ? 'Submitting Form...' : 'Submit Form'}
-                </button>
-              </div>
-            </SteppedForm>
-          )}
-        </div>
-      </div>
-    </div>
+        <TextField label="Name" name="Name" required value={str('Name')} onChange={v => setVal('Name', v)} />
+        <TextField label="Position" name="Position" value={str('Position')} onChange={v => setVal('Position', v)} />
+        <TextField label="Select a date" name="Date" type="date" value={str('Date')} onChange={v => setVal('Date', v)} />
+      </fieldset>
+    </LegacyFormShell>
   );
 }

@@ -1,5 +1,5 @@
 /* Removable composition trial, scoped to the People directory and Contact choices. */
-.directory {padding-top:52px;scroll-margin-top:24px;}
+.directory {padding-top:80px;scroll-margin-top:24px;}
 .directoryHeading {display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,330px);align-items:end;gap:32px;margin-bottom:25px;}
 .directory .eyebrow,.paths .eyebrow {margin:0 0 16px;color:var(--brand-accent-dark);font-size:10px;font-weight:600;letter-spacing:.12em;line-height:1.5;}
 .directory .sectionTitle,.paths .sectionTitle {margin:0 0 14px;font-size:clamp(36px,3.4vw,50px);line-height:1.12;letter-spacing:-.035em;}
@@ -58,7 +58,7 @@
   .paths .pathAction {margin-top:19px;font-size:14px;}
 }
 @media(max-width:600px) {
-  .directory {padding-top:40px;}
+  .directory {padding-top:56px;}
   .directory .sectionTitle,.paths .sectionTitle {font-size:38px;}
   .directory .introduction,.paths .introduction {font-size:16px;}
   .directory .search {max-width:none;}

@@ -3,11 +3,9 @@ import {ArrowUpRight} from 'lucide-react';
 import type {ReactNode} from 'react';
 import '@/styles/inner-pages.css';
 
-export default function InnerPageHero({eyebrow,title,intro,aside,children,breadcrumb}:{eyebrow?:string;title:ReactNode;intro?:ReactNode;aside?:ReactNode;children?:ReactNode;breadcrumb?:{label:string;href:string}}) {
+export default function InnerPageHero({title,intro,aside,children}:{title:ReactNode;intro?:ReactNode;aside?:ReactNode;children?:ReactNode}) {
   return <header className={`inner-hero${aside?'':' inner-hero-wide'}`}>
     <div className="inner-hero-copy">
-      {(eyebrow||breadcrumb)&&<nav className="inner-breadcrumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">/</span>{breadcrumb?<><Link href={breadcrumb.href}>{breadcrumb.label}</Link><span aria-hidden="true">/</span><span>Reading room</span></>:<span>{eyebrow}</span>}</nav>}
-      {eyebrow&&<p className="inner-eyebrow"><span aria-hidden="true"/>{eyebrow}</p>}
       <h1>{title}</h1>
       {intro&&<p className="inner-lead">{intro}</p>}
       {children}

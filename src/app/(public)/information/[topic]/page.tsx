@@ -31,10 +31,8 @@ export default async function InformationGuide({params}:{params:Promise<{topic:s
   }
   return <article className={`new-page creative-inner ${styles.guide}`} id="reading-top">
     <InnerPageHero
-      eyebrow={`${topic.toUpperCase()} / EVERYDAY INFORMATION`}
       title={content.title}
       intro={content.intro}
-      breadcrumb={{label:'Information',href:'/information'}}
       aside={<EditorialImage subject={topic} className={styles.guideCover} loading="eager" sizes="(max-width:800px) 94vw, (max-width:1440px) 42vw, 560px"/>}
     >
       <div className="reading-meta"><BookOpen size={17} aria-hidden="true"/>{readingMinutes(content.body)} min read<span aria-hidden="true">·</span>A starting point for your conversation</div>

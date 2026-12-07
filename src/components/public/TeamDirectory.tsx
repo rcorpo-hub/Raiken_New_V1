@@ -11,7 +11,6 @@ export default function TeamDirectory({members}:{members:Member[]}) {
   return <section className={styles.directory} id="meet-the-team" aria-labelledby="directory-title">
     <div className={styles.directoryHeading}>
       <div>
-        <p className={styles.eyebrow}>THE PEOPLE BEHIND THE PAPERWORK</p>
         <h2 id="directory-title" className={styles.sectionTitle}>Good people. <em>On your side.</em></h2>
         <p className={styles.introduction}>Different skills. A shared approach. Clear, practical help from people you can talk to.</p>
       </div>

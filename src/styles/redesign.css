@@ -311,14 +311,14 @@ body.raikan-site { font-family:var(--font-dm-sans),Arial,sans-serif; color:var(-
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 35fr) minmax(0, 65fr);
-    grid-template-areas: 'intro services' 'next services';
-    grid-template-rows: max-content 1fr;
-    gap: max(24px, calc(26 * var(--home-u))) max(28px, calc(42 * var(--home-u)));
+    grid-template-areas: '. services' 'intro services' 'next services' '. services';
+    grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr);
+    gap: 0 max(28px, calc(42 * var(--home-u)));
     align-content: center;
     min-height: calc(100svh - var(--home-header));
     padding-block: var(--home-space);
   }
-  .home-split .paper-hero { grid-area: intro; min-width: 0; padding: max(18px, calc(24 * var(--home-u))) 0 0; }
+  .home-split .paper-hero { grid-area: intro; min-width: 0; padding: 0; }
   .home-split .paper-hero h1 { font-size: max(48px, calc(72 * var(--home-u))); line-height: 1.06; margin: 0 0 max(24px, calc(32 * var(--home-u))); letter-spacing: -.045em; }
   .home-split .paper-hero p { font-size: max(18px, calc(23 * var(--home-u))); line-height: 1.4; max-width: 35ch; }
   .home-split .brush-underline { left: 0; width: 100%; height: .1em; bottom: -.14em; }
@@ -346,7 +346,7 @@ body.raikan-site { font-family:var(--font-dm-sans),Arial,sans-serif; color:var(-
   .home-split .folder-copy .button svg { flex-shrink: 0; width: calc(24 * var(--home-u)); height: calc(24 * var(--home-u)); }
   .home-split > .next-step .button svg { width: calc(26 * var(--home-u)); height: calc(26 * var(--home-u)); }
 
-  .home-split > .next-step { grid-area: next; align-self: start; margin: 0; padding: max(20px, calc(24 * var(--home-u))) 0 0; border-top: 1px solid var(--lilac); border-left: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: max(18px, calc(18 * var(--home-u))); }
+  .home-split > .next-step { grid-area: next; align-self: start; margin: max(24px, calc(26 * var(--home-u))) 0 0; padding: max(20px, calc(24 * var(--home-u))) 0 0; border-top: 1px solid var(--lilac); border-left: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: max(18px, calc(18 * var(--home-u))); }
   .home-split > .next-step h2 { max-width: none; white-space: normal; font-size: max(32px, calc(43 * var(--home-u))); line-height: 1.07; margin: 0 0 calc(14 * var(--home-u)); }
   .home-split > .next-step p { max-width: 34ch; font-size: max(18px, calc(21 * var(--home-u))); line-height: 1.4; }
   .home-split > .next-step .button { min-height: max(48px, calc(54 * var(--home-u))); padding: max(12px, calc(14 * var(--home-u))) max(18px, calc(22 * var(--home-u))); font-size: max(16px, calc(18 * var(--home-u))); gap: calc(24 * var(--home-u)); white-space: nowrap; }
@@ -415,7 +415,8 @@ body.raikan-site { font-family:var(--font-dm-sans),Arial,sans-serif; color:var(-
 .form-links small { max-width: 52ch; line-height: 1.55; }
 .forms-category .form-subgroup { margin: 0; padding-top: 24px; }
 .forms-category .form-subgroup + .form-subgroup { border-top: 1px solid #c8beae; }
-.forms-category .form-subgroup > :is(h3,p) { margin-inline: 28px; }
+.forms-category .form-subgroup-heading { margin: 0 28px 20px; }
+.forms-category .form-subgroup-heading > p { margin: 0; font-size: 15px; line-height: 1.55; }
 .forms-category .form-subgroup h3 { font-size: 29px; color: var(--brand-accent-dark); margin-bottom: 12px; }
 .empty-results { background: var(--paper-light); padding: 32px; border-left: 4px solid var(--brand-accent); border-radius: 4px; }
 

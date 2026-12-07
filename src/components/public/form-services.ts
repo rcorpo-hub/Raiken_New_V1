@@ -17,7 +17,10 @@ export const FORM_GROUPS: FormGroup[] = [
   {
     id: 'business', name: 'Business accounting', categories: ['Corporate', 'Trusts'],
     subgroups: [
-      { id: 'company', name: 'Company', categories: ['Corporate'] },
+      {
+        id: 'company', name: 'Company', categories: ['Corporate'],
+        description: 'Register a new company or provide your company’s client details.',
+      },
       {
         id: 'trust', name: 'Trust', categories: ['Trusts'],
         description: 'Register a new trust or provide your trust’s client details.',

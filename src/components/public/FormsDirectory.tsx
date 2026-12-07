@@ -86,8 +86,10 @@ export default function FormsDirectory({ forms, service }: { forms: FormDef[]; s
               const subgroupForms = items.filter(form => subgroup.categories.includes(form.category));
               return subgroupForms.length ? (
                 <section className="form-subgroup" id={`${group.id}-${subgroup.id}`} key={subgroup.id}>
-                  <h3>{subgroup.name}</h3>
-                  {subgroup.description && <p>{subgroup.description}</p>}
+                  <div className="form-subgroup-heading">
+                    <h3>{subgroup.name}</h3>
+                    {subgroup.description && <p>{subgroup.description}</p>}
+                  </div>
                   <FormLinks forms={subgroupForms} />
                 </section>
               ) : null;

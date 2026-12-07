@@ -13,15 +13,9 @@
 .header-phone-links svg {color:var(--brand-accent-dark);flex-shrink:0;}
 .header-phone-links a:hover {color:var(--brand-accent-dark);text-decoration:underline;}
 .public-site .site-header .header-actions {display:flex;align-items:center;gap:12px;margin:0;}
-.public-site .site-header .header-actions .client-link {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--line) 60%,transparent);border-radius:6px;font-size:14px;line-height:1.2;}
-.public-site .site-header .header-actions .client-link:hover,.public-site .site-header .header-actions .client-link[aria-current=page] {background:var(--paper-light);border-color:var(--brand-accent);}
 .public-site .site-header .header-actions .button {display:inline-flex;min-height:48px;padding:13px 18px;font-size:clamp(15px,1vw,18px);gap:12px;}
 .public-site .site-header .header-actions .button svg {width:19px;height:19px;}
 .public-site .site-header .menu-toggle {display:none;}
-@media(min-width:1100px) and (max-width:1399px) {
-  .public-site .site-header .header-actions .client-link {width:48px;padding:10px;}
-  .public-site .site-header .header-actions .client-link > span {display:none;}
-}
 @media(max-width:1099px) {
   .public-site .site-header .header-inner {grid-template-columns:auto minmax(0,1fr) auto;gap:20px;min-height:112px;}
   .public-site .site-header .header-inner .desktop-navigation {display:none;}

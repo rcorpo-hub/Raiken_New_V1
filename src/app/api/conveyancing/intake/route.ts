@@ -30,7 +30,7 @@ export async function POST(request:Request){try{
  if(!notificationSettings.data.suppress_notifications&&process.env.CONVEYANCING_TEST_MODE!=='true')try{
   const emailPayload=buildConveyancingAdminEmail({submissionId:result.data.id,reference:result.data.reference,data});
   const mailResult=await dispatchSubmissionEmails(db,emailPayload);
-  emailDispatched=mailResult.adminSent>0;
+  emailDispatched=mailResult.clientSent>0;
  }catch{
   console.error('Conveyancing submission email notification failed.');
  }

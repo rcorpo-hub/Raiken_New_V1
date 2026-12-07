@@ -11,7 +11,7 @@ The customer receives one Raikan submission-success receipt. LiveSign sends its
 own identity link. Our worker does not send customer "sent to LiveSign" or
 "verified" emails. Existing queued customer status emails are retired. Receipt
 claims prevent repeated/concurrent form retries from sending another receipt;
-an uncertain SMTP attempt is not blindly repeated. Office notifications are kept.
+an uncertain SMTP attempt is not blindly repeated. Detailed office notifications use the same submission mailer as the other forms; there is no second generic worker email.
 
 The API create/start flow follows the supplied reference. Dhruvil confirmed the
 account's separate operational process: customer provides identity data, account
@@ -53,9 +53,10 @@ Use the existing private .env; never place keys in source or public variables.
   Cen. Australia Standard Time. Product and billing settings follow the account.
 - MAIL_TRANSPORT=capture keeps submission notifications out of real inboxes.
   Configure existing SMTP settings and select smtp when sends are authorised.
-- CONVEYANCING_EMAIL_ENABLED controls the worker's office notifications;
-  FIRM_EMAIL supplies those recipients. Immediate detailed conveyancing office
-  notifications retain the existing admin/admin1/admin2 routing in workspace/mail.
+- All form mail uses MAIL_TRANSPORT and the sender's SMTP settings. Detailed
+  conveyancing office mail goes only to admin@rcorpo.com, admin1@rcorpo.com and
+  admin2@rcorpo.com. Legacy CONVEYANCING_EMAIL_ENABLED/FIRM_EMAIL settings are
+  no longer used; generic LiveSign worker mail jobs are retired.
 
 No NEXT_PUBLIC_APP_URL callback requirement and no LIVESIGN_WEBHOOK_SECRET.
 The public website should still use HTTPS for customer data. Neither keys nor
@@ -70,7 +71,7 @@ orderBy/orderDesc format. Multiple matches or uncertain starts require review;
 never blindly reset a held request or create another paid envelope.
 
 The intake response runs bounded send work after persistence. The existing
-worker endpoint/CRON_SECRET can support send retries and office notifications if
+worker endpoint/CRON_SECRET can support LiveSign send retries if
 required; it no longer retrieves verification results. No scheduler was activated
 as part of this change. Automatic status polling is not required for manual entry.
 
@@ -109,7 +110,7 @@ Other pending submissions are not sent to LiveSign as part of this personal test
 The local test uses the existing supplied form's LiveSign API key and Partner ID,
 not its Supabase/SMTP settings. Once the isolation migration/checks are ready,
 LIVESIGN_MODE=live allows the user's own submit to create/start its request.
-MAIL_TRANSPORT=capture and CONVEYANCING_EMAIL_ENABLED=false stay in place.
+MAIL_TRANSPORT=capture stays in place until the sender setup is ready.
 Only the user fills/submits personal test details. No account-level LiveSign
 notification settings are changed; these controls govern our website's mail.
 
@@ -125,3 +126,11 @@ LiveSign invitations and existing provider requests are not edited or resent.
 Dhruvil confirmed receipt of a LiveSign invitation during the personal test on
 4 December 2026. This confirms the request/invitation path; completed identity/AML
 verification and billing have not been independently tested in this session.
+
+## Prepared email activation — sender pending
+
+The user will provide the sending account later. See [Form email setup](FORM-EMAIL.md).
+The detailed submission mailer handles office notifications and the simple customer
+receipt. Every recipient has a unique delivery claim before SMTP and a captured,
+accepted or failed record. No previous captured/test notification is replayed.
+No SMTP credentials have been copied or real emails enabled by this preparation.

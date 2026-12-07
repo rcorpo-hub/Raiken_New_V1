@@ -1,5 +1,6 @@
 import 'server-only';
 import {createHash} from 'node:crypto';
+import {formMailConfig,formMailTransportOptions} from './mail-config.mjs';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import type {ClientIntakeFormData} from '@/conveyancing/types';
 import formCatalog from './form-catalog.json';
@@ -347,10 +348,14 @@ export function buildConveyancingAdminEmail(params: {
         {label: 'Intended use', value: data.property.intendedUse || 'Not provided'},
         ...(data.property.ownershipType ? [{label: 'Ownership type', value: data.property.ownershipType}] : []),
         {label: 'Stamp duty relief eligible', value: data.stampDuty?.reliefEligible || 'Not provided'},
-        ...(data.stampDuty?.reliefEligible === 'Yes' ? [
-          {label: 'First home buyer', value: data.stampDuty.firstHomeBuyer || 'Not provided'},
-          {label: 'Property type', value: data.stampDuty.propertyType || 'Not provided'},
-        ] : []),
+        ...([
+          ['firstHomeBuyer','First home buyer'],
+          ['propertyType','Property type'],
+          ['contractSignedOnOrAfter6Jul2024','Contract signed on or after 6 July 2024'],
+          ['contractSignedBetween15Jun2023And5Jul2024','Contract signed 15 June 2023 to 5 July 2024'],
+          ['underPriceThreshold','Under price threshold'],
+          ['meetsEligibilityCriteria','Meets eligibility criteria'],
+        ] as const).filter(([key])=>Boolean(data.stampDuty?.[key])).map(([key,label])=>({label,value:data.stampDuty[key]})),
       ] : []),
     ],
   });
@@ -364,6 +369,7 @@ export function buildConveyancingAdminEmail(params: {
       ...(!isVendor && data.finance.brokerOrBankerName ? [{label: 'Broker / banker name', value: data.finance.brokerOrBankerName}] : []),
       ...(!isVendor && data.finance.brokerPhone ? [{label: 'Broker phone', value: data.finance.brokerPhone}] : []),
       ...(!isVendor && data.finance.brokerEmail ? [{label: 'Broker email', value: data.finance.brokerEmail}] : []),
+      ...(!isVendor && data.howDidYouHear ? [{label: 'How did you hear about us?', value: data.howDidYouHear}] : []),
     ],
   });
 
@@ -562,219 +568,53 @@ export function buildGeneralFormAdminEmail(params: {
   };
 }
 
-function smtpSettings() {
-  const mode = (process.env.MAIL_TRANSPORT || '').trim().toLowerCase();
-  const host = process.env.SMTP_HOST?.trim() || '';
-  const user = process.env.SMTP_USER?.trim() || '';
-  const pass = process.env.SMTP_PASS || '';
-  const port = Number(process.env.SMTP_PORT || 587);
-  const adminFrom = process.env.SMTP_FROM?.trim() || process.env.MAIL_FROM_ADDRESS?.trim() || user || 'info@rcorpo.com';
-  const clientFrom = process.env.CLIENT_MAIL_FROM?.trim() || process.env.MAIL_FROM_ADDRESS?.trim() || adminFrom;
-  const enabled = process.env.CONVEYANCING_TEST_MODE !== 'true' && mode === 'smtp' && Boolean(host && user && pass);
-  return {enabled, host, port, user, pass, adminFrom, clientFrom};
+export function formEmailReadiness(){
+ const config=formMailConfig(process.env);
+ return {ready:config.ready,enabled:config.enabled,testMode:config.testMode,missing:config.missing,problems:config.problems};
 }
 
-async function logNotificationJob(
-  db: SupabaseClient,
-  params: {
-    eventKey: string;
-    submissionId: string;
-    recipientEmail: string;
-    state: 'sent' | 'captured' | 'failed';
-    subject: string;
-    kind: 'admin' | 'client';
-    formSlug: string;
-    reference: string;
-    providerMessageId?: string;
-    errorCode?: string;
-  },
-) {
-  try {
-    await db.from('notification_jobs').upsert({
-      event_key: params.eventKey,
-      submission_id: params.submissionId,
-      channel: 'email',
-      recipient_email: params.recipientEmail,
-      payload_json: {
-        kind: params.kind,
-        formSlug: params.formSlug,
-        reference: params.reference,
-        subject: params.subject,
-      },
-      state: params.state,
-      attempt_count: 1,
-      provider_message_id: params.providerMessageId || null,
-      last_error_code: params.errorCode || null,
-      updated_at: new Date().toISOString(),
-    }, {onConflict: 'event_key', ignoreDuplicates: !(params.formSlug === 'conveyancing-intake' && params.kind === 'client')});
-  } catch {
-    // Audit logging must never break a saved submission.
-  }
+type Transport={sendMail:(mail:Record<string,unknown>)=>Promise<{messageId?:string;accepted?:unknown[]}>;close:()=>void};
+function mailErrorCode(error:unknown){
+ const code=error&&typeof error==='object'&&'code' in error?String(error.code):'';
+ if(code==='EAUTH')return 'SMTP_AUTHENTICATION_FAILED';
+ if(['ECONNECTION','ECONNREFUSED','ENOTFOUND','EAI_AGAIN','ESOCKET'].includes(code))return 'SMTP_CONNECTION_FAILED';
+ if(code==='ETIMEDOUT')return 'SMTP_TIMEOUT';
+ return error instanceof Error&&error.message==='EMAIL_NOT_ACCEPTED'?'EMAIL_NOT_ACCEPTED':'SMTP_SEND_FAILED';
 }
-
-export async function dispatchSubmissionEmails(
-  db: SupabaseClient,
-  adminInput: AdminEmailInput,
-): Promise<{mode: 'smtp' | 'captured'; adminSent: number; clientSent: number; failed: number}> {
-  const cfg = smtpSettings();
-  const adminRecipients = adminRecipientsForForm(adminInput.formSlug);
-  const renderedAdmin = renderAdminSubmissionHtml(adminInput);
-  const clientEmail = isValidClientReceiptEmail(adminInput.applicant.email) ? adminInput.applicant.email.trim() : '';
-
-  let transport: {sendMail: (mail: Record<string, unknown>) => Promise<{messageId?: string; accepted?: unknown[]}>; close: () => void} | null = null;
-  if (cfg.enabled) {
-    const {default: nodemailer} = await import('nodemailer');
-    transport = nodemailer.createTransport({
-      host: cfg.host,
-      port: cfg.port,
-      secure: cfg.port === 465,
-      requireTLS: cfg.port !== 465,
-      auth: {user: cfg.user, pass: cfg.pass},
-      connectionTimeout: 15000,
-      socketTimeout: 30000,
-    });
+export async function dispatchSubmissionEmails(db:SupabaseClient,adminInput:AdminEmailInput):Promise<{mode:'smtp'|'captured';adminSent:number;clientSent:number;failed:number}>{
+ const cfg=formMailConfig(process.env);
+ const result={mode:cfg.enabled?'smtp' as const:'captured' as const,adminSent:0,clientSent:0,failed:0};
+ // Keep personal test submissions suppressed even if the caller or settings change.
+ if(adminInput.formSlug==='conveyancing-intake'){
+  const {data,error}=await db.from('conveyancing_cases').select('suppress_notifications').eq('submission_id',adminInput.submissionId).single();
+  if(error||!data)throw new Error('NOTIFICATION_SETTINGS_UNAVAILABLE');
+  if(data.suppress_notifications)return result;
+ }
+ const renderedAdmin=renderAdminSubmissionHtml(adminInput);
+ const deliveries=adminRecipientsForForm(adminInput.formSlug).map(to=>({to,kind:'admin' as 'admin'|'client',rendered:renderedAdmin,from:cfg.adminFrom,attachments:adminInput.inlineImages||[]}));
+ const clientEmail=isValidClientReceiptEmail(adminInput.applicant.email)?adminInput.applicant.email.trim():'';
+ if(clientEmail)deliveries.push({to:clientEmail,kind:'client',rendered:renderClientReceiptHtml({showReference:adminInput.formSlug!=='conveyancing-intake',formTitle:adminInput.formTitle,reference:adminInput.reference,clientName:adminInput.applicant.name,submittedAt:adminInput.submittedAt}),from:cfg.clientFrom,attachments:[]});
+ let transport:Transport|null=null;
+ const appHost=(()=>{try{return new URL(process.env.NEXT_PUBLIC_APP_URL||'https://rcorpo.com').hostname;}catch{return 'rcorpo.com';}})();
+ try{
+  for(const delivery of deliveries){
+   const recipientHash=createHash('sha256').update(delivery.to.toLowerCase()).digest('hex').slice(0,12);
+   const eventKey=`email:${delivery.kind}:${adminInput.submissionId}:${recipientHash}`;
+   // Claim before SMTP, not after: concurrent/repeated requests cannot resend mail.
+   const claim=await db.from('notification_jobs').upsert({event_key:eventKey,submission_id:adminInput.submissionId,channel:'email',recipient_email:delivery.to,state:cfg.enabled?'leased':'captured',attempt_count:cfg.enabled?1:0,payload_json:{kind:delivery.kind,formSlug:adminInput.formSlug,reference:adminInput.reference,subject:delivery.rendered.subject}},{onConflict:'event_key',ignoreDuplicates:true}).select('id');
+   if(claim.error){result.failed++;continue;}
+   if(!claim.data?.length||!cfg.enabled)continue;
+   let state='failed',providerMessageId:string|null=null,errorCode:string|null=null;
+   try{
+    if(!transport){const {default:nodemailer}=await import('nodemailer');transport=nodemailer.createTransport(formMailTransportOptions(cfg));}
+    const sent=await transport.sendMail({from:delivery.from,to:delivery.to,subject:delivery.rendered.subject,html:delivery.rendered.html,text:delivery.rendered.text,attachments:delivery.attachments,messageId:`<${delivery.kind}-${adminInput.submissionId}-${recipientHash}@${appHost}>`});
+    if(!sent.accepted?.length)throw new Error('EMAIL_NOT_ACCEPTED');
+    state='sent';providerMessageId=sent.messageId||null;
+    if(delivery.kind==='admin')result.adminSent++;else result.clientSent++;
+   }catch(error){result.failed++;errorCode=mailErrorCode(error);}
+   const logged=await db.from('notification_jobs').update({state,provider_message_id:providerMessageId,last_error_code:errorCode,updated_at:new Date().toISOString()}).eq('event_key',eventKey);
+   if(logged.error)console.error('Form email delivery status could not be recorded.');
   }
-
-  let adminSent = 0;
-  let clientSent = 0;
-  let failed = 0;
-  const appHost = (() => {
-    try {
-      return new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://rcorpo.com').hostname;
-    } catch {
-      return 'rcorpo.com';
-    }
-  })();
-
-  try {
-    for (const to of adminRecipients) {
-      const recipientHash = createHash('sha256').update(to.toLowerCase()).digest('hex').slice(0, 12);
-      const eventKey = `email:admin:${adminInput.submissionId}:${recipientHash}`;
-      if (!transport) {
-        await logNotificationJob(db, {
-          eventKey,
-          submissionId: adminInput.submissionId,
-          recipientEmail: to,
-          state: 'captured',
-          subject: renderedAdmin.subject,
-          kind: 'admin',
-          formSlug: adminInput.formSlug,
-          reference: adminInput.reference,
-        });
-        continue;
-      }
-      try {
-        const result = await transport.sendMail({
-          from: cfg.adminFrom,
-          to,
-          subject: renderedAdmin.subject,
-          html: renderedAdmin.html,
-          text: renderedAdmin.text,
-          attachments: adminInput.inlineImages || [],
-          messageId: `<admin-${adminInput.submissionId}-${recipientHash}@${appHost}>`,
-        });
-        if (!result.accepted?.length) throw new Error('EMAIL_NOT_ACCEPTED');
-        adminSent++;
-        await logNotificationJob(db, {
-          eventKey,
-          submissionId: adminInput.submissionId,
-          recipientEmail: to,
-          state: 'sent',
-          subject: renderedAdmin.subject,
-          kind: 'admin',
-          formSlug: adminInput.formSlug,
-          reference: adminInput.reference,
-          providerMessageId: result.messageId || undefined,
-        });
-      } catch (error) {
-        failed++;
-        await logNotificationJob(db, {
-          eventKey,
-          submissionId: adminInput.submissionId,
-          recipientEmail: to,
-          state: 'failed',
-          subject: renderedAdmin.subject,
-          kind: 'admin',
-          formSlug: adminInput.formSlug,
-          reference: adminInput.reference,
-          errorCode: error instanceof Error ? error.message.slice(0, 120) : 'SMTP_SEND_FAILED',
-        });
-      }
-    }
-
-    if (clientEmail) {
-      const clientHash = createHash('sha256').update(clientEmail.toLowerCase()).digest('hex').slice(0, 12);
-      const eventKey = `email:client:${adminInput.submissionId}:${clientHash}`;
-      if (adminInput.formSlug === 'conveyancing-intake') {
-        const claim = await db.from('notification_jobs').upsert({
-          event_key: eventKey, submission_id: adminInput.submissionId, channel: 'email',
-          recipient_email: clientEmail, state: transport ? 'leased' : 'captured',
-          payload_json: {kind: 'client', formSlug: adminInput.formSlug, reference: adminInput.reference},
-        }, {onConflict: 'event_key', ignoreDuplicates: true}).select('id');
-        if (claim.error) throw new Error('RECEIPT_CLAIM_FAILED');
-        // A previous attempt may already have been accepted by SMTP. Never resend blindly.
-        if (!claim.data?.length) return {mode: cfg.enabled ? 'smtp' : 'captured', adminSent, clientSent, failed};
-      }
-      const renderedClient = renderClientReceiptHtml({
-        showReference: adminInput.formSlug !== 'conveyancing-intake',
-        formTitle: adminInput.formTitle,
-        reference: adminInput.reference,
-        clientName: adminInput.applicant.name,
-        submittedAt: adminInput.submittedAt,
-      });
-      if (!transport) {
-        await logNotificationJob(db, {
-          eventKey,
-          submissionId: adminInput.submissionId,
-          recipientEmail: clientEmail,
-          state: 'captured',
-          subject: renderedClient.subject,
-          kind: 'client',
-          formSlug: adminInput.formSlug,
-          reference: adminInput.reference,
-        });
-      } else {
-        try {
-          const result = await transport.sendMail({
-            from: cfg.clientFrom,
-            to: clientEmail,
-            subject: renderedClient.subject,
-            html: renderedClient.html,
-            text: renderedClient.text,
-            messageId: `<client-${adminInput.submissionId}-${clientHash}@${appHost}>`,
-          });
-          if (!result.accepted?.length) throw new Error('EMAIL_NOT_ACCEPTED');
-          clientSent++;
-          await logNotificationJob(db, {
-            eventKey,
-            submissionId: adminInput.submissionId,
-            recipientEmail: clientEmail,
-            state: 'sent',
-            subject: renderedClient.subject,
-            kind: 'client',
-            formSlug: adminInput.formSlug,
-            reference: adminInput.reference,
-            providerMessageId: result.messageId || undefined,
-          });
-        } catch (error) {
-          failed++;
-          await logNotificationJob(db, {
-            eventKey,
-            submissionId: adminInput.submissionId,
-            recipientEmail: clientEmail,
-            state: 'failed',
-            subject: renderedClient.subject,
-            kind: 'client',
-            formSlug: adminInput.formSlug,
-            reference: adminInput.reference,
-            errorCode: error instanceof Error ? error.message.slice(0, 120) : 'SMTP_SEND_FAILED',
-          });
-        }
-      }
-    }
-  } finally {
-    transport?.close();
-  }
-
-  return {mode: cfg.enabled ? 'smtp' : 'captured', adminSent, clientSent, failed};
+ }finally{transport?.close();}
+ return result;
 }

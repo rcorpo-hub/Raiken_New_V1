@@ -9,6 +9,7 @@ const cache = new Map();
 function load(relative) {
   const file = path.join(root, relative);
   if (cache.has(file)) return cache.get(file);
+  if (file.endsWith('.mjs')) return require(file);
   if (file.endsWith('.json')) return JSON.parse(fs.readFileSync(file, 'utf8'));
   const module = {exports: {}};
   const code = ts.transpileModule(fs.readFileSync(file, 'utf8'), {

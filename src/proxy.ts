@@ -19,4 +19,4 @@ export async function proxy(request:NextRequest){
   response.headers.set('Referrer-Policy','same-origin');
   return response;
 }
-export const config={matcher:['/admin/:path*','/api/admin/:path*']};
+export const config={matcher:['/login','/admin/:path*','/api/admin/:path*']};

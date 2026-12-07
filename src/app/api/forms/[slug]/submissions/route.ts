@@ -8,6 +8,7 @@ import {isRemovedForm} from '@/lib/workspace/form-availability';
 import {finalizeSubmissionUploads} from '@/lib/workspace/uploads';
 import {buildGeneralFormAdminEmail,dispatchSubmissionEmails,type UploadedEmailFile} from '@/lib/workspace/mail';
 
+export const maxDuration=300;
 export async function POST(request:Request,{params}:{params:Promise<{slug:string}>}){try{
  checkOrigin(request);const {slug}=await params;if(!/^[a-z0-9-]{1,100}$/.test(slug))throw new HttpError(404,'Form not found.');
  if(isRemovedForm(slug))throw new HttpError(404,'This form is no longer available.');

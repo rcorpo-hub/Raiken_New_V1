@@ -15,6 +15,7 @@ const {liveSignProvider,ProviderError}=load('src/lib/conveyancing/provider.ts',{
 const hash=value=>createHash('sha256').update(value).digest('hex');
 async function run(){
  const originalFetch=global.fetch,environment={...process.env};
+ const mailConfig=await import('../src/lib/workspace/mail-config.mjs');
  try{
   process.env.LIVESIGN_API_KEY='synthetic-test-key';process.env.LIVESIGN_PARTNER_ID='11111111-1111-4111-8111-111111111111';
   delete process.env.LIVESIGN_WEBHOOK_SECRET;delete process.env.NEXT_PUBLIC_APP_URL;delete process.env.LIVESIGN_BASE_URL;
@@ -48,7 +49,7 @@ async function run(){
    '@/lib/workspace/encryption':{decryptAnswers:()=>({role:'Purchaser',parties:[{id:'p1',firstName:'Synthetic',lastName:'Test',email:'test@example.invalid',dob:'1990-01-01',phoneCountryCode:'+61',mobile:'0412345678'}],property:{},finance:{}})},
    './session':{hash},'./livesign-payload':payload,'./provider':{liveSignProvider,ProviderError},'./mail':{sendConveyancingMail:()=>{throw Error('Must not send real mail');}},
   });
-  for(const kind of ['sync','sent','verified','received']){
+  for(const kind of ['sync','sent','verified','received','firm_received','firm_status']){
    let claimed=false,providerCalled=false,mailCalled=false,patch;
    const job={id:'job',submission_id:'submission',kind:kind==='sync'?'sync':'email',payload:{kind},event_key:'old',attempts:1,lease_token:'lease'};
    const db={rpc:async()=>({data:claimed?[]:(claimed=true,[job]),error:null}),from:table=>{
@@ -81,13 +82,13 @@ async function run(){
   assert.match(html,/Save verification status/);assert.match(html,/Synthetic Person/);assert.match(html,/Saving updates our dashboard only/);assert(!html.includes('Check LiveSign status'));
   // The only customer email is the existing receipt, claimed before delivery.
   process.env.MAIL_TRANSPORT='capture';
-  const mail=load('src/lib/workspace/mail.ts',{'./form-catalog.json':[],'./submission-answers':{answerText:String,buildAnswerRows:()=>[],readableField:value=>value}});
+  const mail=load('src/lib/workspace/mail.ts',{'./mail-config.mjs':mailConfig,'./form-catalog.json':[],'./submission-answers':{answerText:String,buildAnswerRows:()=>[],readableField:value=>value}});
   const seen=new Set();let customerClaims=0;
-  const db={from:()=>({upsert(row,options){const fresh=!seen.has(row.event_key);seen.add(row.event_key);if(row.payload_json.kind==='client'&&row.state==='captured'&&fresh)customerClaims++;return {select:async()=>({data:fresh?[{id:'claim'}]:[],error:null}),then(resolve){resolve({error:null});}};}})};
+  const db={from:table=>table==='conveyancing_cases'?{select(){return this;},eq(){return this;},single:async()=>({data:{suppress_notifications:false},error:null})}:({upsert(row,options){const fresh=!seen.has(row.event_key);seen.add(row.event_key);if(row.payload_json.kind==='client'&&row.state==='captured'&&fresh)customerClaims++;return {select:async()=>({data:fresh?[{id:'claim'}]:[],error:null}),then(resolve){resolve({error:null});}};}})};
   const input={submissionId:'submission',formSlug:'conveyancing-intake',formTitle:'Conveyancing form',reference:'TEST',applicant:{name:'Synthetic',email:'test@example.invalid'},sections:[]};
   await mail.dispatchSubmissionEmails(db,input);await mail.dispatchSubmissionEmails(db,input);assert.equal(customerClaims,1);
-  process.env.CONVEYANCING_TEST_MODE='true';process.env.MAIL_TRANSPORT='smtp';process.env.SMTP_HOST='smtp.example.invalid';process.env.SMTP_USER='synthetic';process.env.SMTP_PASS='synthetic';
-  const guardedMail=load('src/lib/workspace/mail.ts',{'./form-catalog.json':[],'./submission-answers':{answerText:String,buildAnswerRows:()=>[],readableField:value=>value},nodemailer:{createTransport(){throw Error('Test mode attempted SMTP');}}});
+  process.env.CONVEYANCING_TEST_MODE='true';process.env.MAIL_TRANSPORT='smtp';process.env.SMTP_HOST='smtp.example.invalid';process.env.SMTP_USER='synthetic';process.env.SMTP_PASS='synthetic';process.env.SMTP_FROM='sender@example.invalid';
+  const guardedMail=load('src/lib/workspace/mail.ts',{'./mail-config.mjs':mailConfig,'./form-catalog.json':[],'./submission-answers':{answerText:String,buildAnswerRows:()=>[],readableField:value=>value},nodemailer:{createTransport(){throw Error('Test mode attempted SMTP');}}});
   const guarded=await guardedMail.dispatchSubmissionEmails(db,{...input,submissionId:'guarded-submission'});assert.equal(guarded.mode,'captured');assert.equal(guarded.adminSent,0);assert.equal(guarded.clientSent,0);
   delete process.env.CONVEYANCING_TEST_MODE;
   const privateReference='RK-PRIVATE-REFERENCE-123';

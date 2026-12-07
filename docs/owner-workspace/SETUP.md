@@ -1,3 +1,9 @@
+> **Form email preparation — 7 December 2026:** All ten forms use the fixed
+> three-address conveyancing and two-address general recipient lists. Only the
+> chosen sender/SMTP settings remain pending. Follow [Form email setup](FORM-EMAIL.md)
+> to check and activate them; no legacy FIRM_EMAIL or separate conveyancing mail
+> flag is needed. Old personal test submissions remain suppressed.
+
 > **LiveSign update — 4 December 2026:** Staff now record identity/AML results
 > manually. No callback URL/webhook secret or automatic verification polling is
 > used. Apply the manual-status migration and follow [Conveyancing setup](CONVEYANCING.md)

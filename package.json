@@ -11,7 +11,10 @@
     "test:answers": "node tests/submission-answers.cjs",
     "test:form-steps": "node tests/form-steps.cjs",
     "test:leads": "node --test tests/quote-tracking.test.mjs tests/owner-environment.test.mjs tests/provision-owner.test.mjs && node tests/lead-routes.cjs",
-    "test:conveyancing": "node tests/conveyancing-workflow.cjs && node --test tests/quote-tracking.test.mjs"
+    "test:conveyancing": "node tests/conveyancing-workflow.cjs && node --test tests/quote-tracking.test.mjs",
+    "mail:check": "node scripts/form-email-setup.mjs",
+    "mail:activate": "node scripts/form-email-setup.mjs --activate",
+    "test:form-mail": "node tests/form-email-workflow.cjs && node --test tests/form-mail-setup.test.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

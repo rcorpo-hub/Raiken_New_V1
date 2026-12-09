@@ -1,78 +1,93 @@
-/* On phones, keep each footer group together in one clear reading order. */
+/* Compact phone layout; desktop keeps its existing footer composition. */
 @media (max-width: 640px) {
   .public-site .site-footer.footer-expanded {
-    padding-inline: 24px;
+    padding-inline: 20px;
   }
 
   .public-site .footer-main-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-    padding-block: 32px 24px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 20px;
+    padding-block: 24px 16px;
   }
 
-  .public-site .footer-main-grid > * {
-    grid-column: 1;
+  .public-site .footer-main-grid > :is(.footer-brand, .footer-client-resources, .footer-offices) {
+    grid-column: 1 / -1;
   }
 
   .public-site .footer-brand {
     display: block;
   }
 
+  .public-site .footer-expanded .footer-brand .wordmark {
+    width: 138px;
+  }
+
   .public-site .footer-brand-description {
     max-width: 36ch;
-    margin: 16px 0;
+    margin: 10px 0 8px;
     font-size: 14px;
   }
 
   .public-site .footer-contact-link {
-    min-height: 44px;
+    min-height: 40px;
     font-size: 14px;
     gap: 10px;
   }
 
   .public-site :is(.footer-nav-group, .footer-offices) {
     border-top: 1px solid #d3dee7;
-    padding-top: 24px;
+    padding-top: 16px;
   }
 
   .public-site .footer-expanded :is(.footer-nav-group, .footer-offices) > h2 {
-    margin-bottom: 12px;
+    margin-bottom: 8px;
     font-size: 12px;
     letter-spacing: .06em;
   }
 
   .public-site .footer-nav-group ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 4px 20px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
     align-items: start;
   }
 
   .public-site .footer-nav-group li a {
-    min-height: 44px;
+    min-height: 40px;
     font-size: 14px;
     line-height: 1.5;
     overflow-wrap: anywhere;
   }
 
+  .public-site .footer-client-resources ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+  }
+
   .public-site .footer-offices-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
+    gap: 0;
   }
 
   .public-site .footer-office {
-    display: block;
-    padding: 18px;
-    border: 1px solid #d3dee7;
-    border-radius: 8px;
-    background: var(--paper-light);
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .public-site .footer-office + .footer-office {
+    border-top: 1px solid #d3dee7;
   }
 
   .public-site .footer-office h3 {
-    margin: 0 0 10px;
+    margin: 0;
   }
 
   .public-site .footer-office h3 a {
-    min-height: 0;
+    min-height: 40px;
     padding: 0;
     align-items: center;
   }
@@ -82,15 +97,15 @@
   }
 
   .public-site .footer-office address {
-    gap: 6px;
-    font-size: 14px;
-    line-height: 1.6;
+    gap: 0;
+    font-size: 13px;
+    line-height: 1.5;
   }
 
   .public-site .footer-address {
     min-height: 0;
     max-width: none;
-    gap: 9px;
+    gap: 7px;
   }
 
   .public-site .footer-office-phone {
@@ -101,7 +116,7 @@
   .public-site .footer-bottom-bar {
     align-items: flex-start;
     gap: 10px;
-    padding-block: 20px;
+    padding-block: 14px;
     font-size: 12px;
     line-height: 1.6;
   }

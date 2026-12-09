@@ -130,11 +130,11 @@ export const SetupStep: React.FC<SetupStepProps> = ({
               <div className="rk-company-instruction-contact">
                 <p><strong>Next step:</strong> Please contact Raikan Conveyancing directly so we can set up your matter:</p>
                 <div className="rk-company-notice-actions">
-                  <a href="tel:0882320000" className="rk-btn-call">
+                  <a href="tel:0870769899" className="rk-btn-call">
                     <svg className="rk-btn-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
                     </svg>
-                    <span>Call (08) 8232 0000</span>
+                    <span>Call 08 7076 9899</span>
                   </a>
                   <a href="mailto:admin@rcorpo.com?subject=Company%20%2F%20Trust%20Structure%20Conveyancing" className="rk-btn-email">
                     <svg className="rk-btn-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

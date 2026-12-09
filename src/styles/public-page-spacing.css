@@ -92,20 +92,15 @@
   }
 }
 
-/* A large monitor needs a wider homepage composition than an article page.
-   Grow gradually beyond laptop widths, keeping the approved type/art sizes. */
+/* Keep the same content canvas and header placement as Information / News
+   on large monitors; only the homepage's internal composition differs. */
 @media (min-width: 1600px) {
+  .public-site .site-header .header-inner > .wordmark {
+    width: clamp(180px, 12vw, 270px);
+  }
+
   .public-site:has(.home-split) {
     --home-header: 112px;
-  }
-
-  .public-site:has(.home-split) :is(.site-main, .site-header .header-inner) {
-    max-width: clamp(1440px, calc(100vw - 160px), 1920px);
-    margin-inline: auto;
-  }
-
-  .public-site:has(.home-split) .site-header .header-inner {
-    padding-inline: 48px;
   }
 
   .public-site .site-main > .home-split {
@@ -121,6 +116,17 @@
 
   .public-site .home-split .home-pen {
     display: none;
+  }
+
+  .public-site .site-main > .people-page > .inner-hero h1 {
+    font-size: 66px;
+    line-height: 1.08;
+    margin-bottom: 20px;
+  }
+
+  .public-site .site-main > .people-page > .inner-hero .inner-lead {
+    font-size: 18px;
+    margin-bottom: 20px;
   }
 }
 

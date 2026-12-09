@@ -75,7 +75,7 @@ export default async function Footer() {
 
         <div className="footer-bottom-bar">
           <p>© {new Date().getFullYear()} Raikan Corporation. All rights reserved.</p>
-          <div><a href="/sitemap.xml">Sitemap</a><a href="#main-content">Back to top<ArrowUpRight size={16} aria-hidden="true" /></a></div>
+          <div><a href="#main-content">Back to top<ArrowUpRight size={16} aria-hidden="true" /></a></div>
         </div>
       </div>
     </footer>

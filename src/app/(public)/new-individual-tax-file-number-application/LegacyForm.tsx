@@ -169,7 +169,7 @@ export default function NewIndividualTaxFileNumberApplicationPage() {
         <legend>Personal &amp; Contact Details</legend>
         <BranchOfficeSelect value={str('officeemail')} onChange={v => setVal('officeemail', v)} />
         <TextField label="First Name" name="first_name" required value={str('first_name')} onChange={v => setVal('first_name', v)} />
-        <TextField label="Middle Name" name="Middle_Name" required value={str('Middle_Name')} onChange={v => setVal('Middle_Name', v)} />
+        <TextField label="Middle Name" name="Middle_Name" value={str('Middle_Name')} onChange={v => setVal('Middle_Name', v)} />
         <TextField label="Last Name" name="last_name" required value={str('last_name')} onChange={v => setVal('last_name', v)} />
         <TextField label="Email Address" name="email" type="email" required value={str('email')} onChange={v => setVal('email', v)} />
         <TextField label="Contact No" name="Contact_No" type="tel" required value={str('Contact_No')} onChange={v => setVal('Contact_No', v)} />
@@ -180,7 +180,7 @@ export default function NewIndividualTaxFileNumberApplicationPage() {
       <fieldset className="grid grid-cols-1 sm:grid-cols-2 gap-6">
         <legend>Residential Address</legend>
         <TextField label="Address Line 1" name="address_line_1" required multiline colSpan2 value={str('address_line_1')} onChange={v => setVal('address_line_1', v)} />
-        <TextField label="Address Line 2" name="address_line_2" required multiline colSpan2 value={str('address_line_2')} onChange={v => setVal('address_line_2', v)} />
+        <TextField label="Address Line 2" name="address_line_2" multiline colSpan2 value={str('address_line_2')} onChange={v => setVal('address_line_2', v)} />
         <TextField label="Suburb" name="suburb" value={str('suburb')} onChange={v => setVal('suburb', v)} />
         <TextField label="Zip Code" name="zip_code" inputMode="numeric" maxLength={4} pattern="[0-9]{4}" value={str('zip_code')} onChange={v => setVal('zip_code', v)} />
         <StateSelect label="State" name="state" value={str('state')} onChange={v => setVal('state', v)} />

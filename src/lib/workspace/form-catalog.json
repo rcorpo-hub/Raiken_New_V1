@@ -298,7 +298,7 @@
         "key": "Middle_Name",
         "label": "Middle Name",
         "type": "text",
-        "required": true,
+        "required": false,
         "options": []
       },
       {
@@ -360,7 +360,7 @@
         "key": "address_line_2",
         "label": "Address Line 2",
         "type": "textarea",
-        "required": true,
+        "required": false,
         "options": []
       },
       {
@@ -546,7 +546,7 @@
         "key": "Middle_Name",
         "label": "Middle Name",
         "type": "text",
-        "required": true,
+        "required": false,
         "options": []
       },
       {
@@ -665,14 +665,14 @@
         "key": "BSB",
         "label": "BSB (Make sure it is correct !)",
         "type": "text",
-        "required": false,
+        "required": true,
         "options": []
       },
       {
         "key": "Account_No",
         "label": "Account No (Make sure it is correct !)",
         "type": "text",
-        "required": false,
+        "required": true,
         "options": []
       },
       {

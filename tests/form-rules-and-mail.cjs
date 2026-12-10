@@ -127,7 +127,7 @@ assert.equal(okRental.answers.Total_Expenses, '1200.25');
 assert.equal(okRental.answers.Net_Rental_Income, '23800.25');
 
 // 2b. Rebuilt legacy forms conditional & stale-schema safety
-const abnYes = validateLegacy('new-individual-abn-application', {
+const abnAnswers = {
   Select_Branch_Office: 'r@rcorpo.com',
   Are_you_existing_client: 'YES',
   first_name: 'Sam',
@@ -140,8 +140,21 @@ const abnYes = validateLegacy('new-individual-abn-application', {
   abn_start_date: '2026-12-01',
   Authorizes: true,
   signature: 'typed:Sam Patel',
-});
+};
+const abnYes = validateLegacy('new-individual-abn-application', abnAnswers);
 assert.deepEqual(abnYes.errors, {});
+for (const middle of ['', undefined, '   ']) {
+  const answers = {...abnAnswers, Middle_Name: middle};
+  if (middle === undefined) delete answers.Middle_Name;
+  const result = validateLegacy('new-individual-abn-application', answers, [
+    {key: 'Middle_Name', label: 'Middle Name', type: 'text', required: true},
+  ]);
+  assert.deepEqual(result.errors, {}, 'ABN accepts an empty middle name even with stale required metadata');
+}
+for (const key of ['first_name', 'last_name']) {
+  assert.ok(validateLegacy('new-individual-abn-application', {...abnAnswers, [key]: ''}).errors[key], `ABN: ${key} remains required`);
+}
+assert.ok(validateLegacy('new-individual-abn-application', {...abnAnswers, Middle_Name: 'x'.repeat(121)}).errors.Middle_Name);
 
 // Even if stale DB schema still had Contact_Person as tel, rebuilt rule accepts names.
 const compClient = validateLegacy('new-company-client-form', {

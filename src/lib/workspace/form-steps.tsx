@@ -1,7 +1,7 @@
 import {Children, Fragment, isValidElement, type ReactElement, type ReactNode} from 'react';
 
-type Element = ReactElement<{children?: ReactNode; type?: string; name?: string; role?: string}>;
-export type FormQuestion = {content: ReactNode; section: string; before: ReactNode[]; after: ReactNode[]};
+type Element = ReactElement<{children?: ReactNode; type?: string; name?: string; role?: string; 'data-form-step-size'?: number}>;
+export type FormQuestion = {content: ReactNode; section: string; stepSize?: number; before: ReactNode[]; after: ReactNode[]};
 export type FormStep = {title: string; questions: FormQuestion[]};
 
 export function textContent(node: ReactNode): string {
@@ -29,12 +29,13 @@ function containsSubmit(node: ReactNode): boolean {
 /** Unwrap layout grids, retaining each question, radio group, instructions and totals.
  * The original controlled elements and callbacks remain the source of truth.
  */
-export function buildFormSteps(children: ReactNode): {steps: FormStep[]; messages: ReactNode[]; actions: ReactNode[]} {
+export function buildFormSteps(children: ReactNode, firstStepSize = 4): {steps: FormStep[]; messages: ReactNode[]; actions: ReactNode[]} {
   const questions: FormQuestion[] = [];
   const messages: ReactNode[] = [];
   const actions: ReactNode[] = [];
   let pending: ReactNode[] = [];
   let section = '';
+  let sectionStepSize: number | undefined;
   function walk(node: ReactNode) {
     Children.forEach(node, child => {
       if (child === null || child === undefined || typeof child === 'boolean') return;
@@ -47,9 +48,16 @@ export function buildFormSteps(children: ReactNode): {steps: FormStep[]; message
           return;
         }
         const radioGroup = fields.length > 0 && fields.every(field => field.props.type === 'radio' && field.props.name === fields[0].props.name);
-        if (element.type === 'fieldset' && !radioGroup) {walk(element.props.children); return;}
+        if (element.type === 'fieldset' && !radioGroup) {
+          // A form can opt a related section into one larger screen without changing other forms.
+          const previousStepSize = sectionStepSize;
+          sectionStepSize = element.props['data-form-step-size'];
+          walk(element.props.children);
+          sectionStepSize = previousStepSize;
+          return;
+        }
         if (fields.length === 1 || radioGroup) {
-          questions.push({content: element, section, before: pending, after: []}); pending = []; return;
+          questions.push({content: element, section, stepSize: sectionStepSize, before: pending, after: []}); pending = []; return;
         }
         if (fields.length > 1 || element.type === Fragment) {walk(element.props.children); return;}
         if (/^h[2-6]$/.test(String(element.type)) || element.type === 'legend') {
@@ -69,7 +77,8 @@ export function buildFormSteps(children: ReactNode): {steps: FormStep[]; message
     question.before = Children.toArray(question.before);
     question.after = Children.toArray(question.after);
     let step = steps.at(-1);
-    if (!step || step.questions.length >= 4 || question.section !== step.questions[0].section) {
+    const stepSize = question.stepSize ?? (steps.length === 1 ? firstStepSize : 4);
+    if (!step || step.questions.length >= stepSize || question.section !== step.questions[0].section) {
       step = {title: question.section || 'Your details', questions: []}; steps.push(step);
     }
     step.questions.push(question);

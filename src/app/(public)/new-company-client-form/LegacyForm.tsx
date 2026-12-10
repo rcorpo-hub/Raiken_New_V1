@@ -139,24 +139,32 @@ export default function NewCompanyClientFormPage() {
       }}
       onSubmit={handleSubmit}
     >
-      <fieldset className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-        <legend>Company &amp; Primary Contact</legend>
+      <fieldset data-form-step-size={5} className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <legend>Company Details</legend>
         <BranchOfficeSelect name="Select_Branch_Office" value={str('Select_Branch_Office')} onChange={v => setVal('Select_Branch_Office', v)} />
         <TextField label="Company Name" name="Company_Name" required value={str('Company_Name')} onChange={v => setVal('Company_Name', v)} />
         <TextField label="ABN (i.e. 12 345 678 123)" name="ABN" required inputMode="numeric" minLength={11} maxLength={15} pattern="[0-9\s-]{11,15}" placeholder="12 345 678 123" value={str('ABN')} onChange={v => setVal('ABN', v)} />
         <TextField label="ACN (i.e. 345 678 123)" name="ACN" required inputMode="numeric" minLength={9} maxLength={12} pattern="[0-9\s-]{9,12}" placeholder="345 678 123" value={str('ACN')} onChange={v => setVal('ACN', v)} />
+        <SelectField label="Position Held" name="Position_Held" value={str('Position_Held')} options={['Director', 'Shareholder', 'Public Officer']} onChange={v => setVal('Position_Held', v)} />
+      </fieldset>
+
+      <fieldset data-form-step-size={5} className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <legend>Address Details</legend>
         <TextField label="Address Line 1" name="Address_Line_1" required multiline colSpan2 value={str('Address_Line_1')} onChange={v => setVal('Address_Line_1', v)} />
         <TextField label="Address Line 2" name="Address_Line_2" multiline colSpan2 value={str('Address_Line_2')} onChange={v => setVal('Address_Line_2', v)} />
         <TextField label="Suburb" name="suburb" value={str('suburb')} onChange={v => setVal('suburb', v)} />
         <TextField label="Zipcode" name="zipcode" inputMode="numeric" maxLength={4} pattern="[0-9]{4}" value={str('zipcode')} onChange={v => setVal('zipcode', v)} />
         <StateSelect label="State" name="state" value={str('state')} onChange={v => setVal('state', v)} />
+      </fieldset>
+
+      <fieldset className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <legend>Primary Contact</legend>
         <TextField label="Contact Person" name="Contact_Person" required value={str('Contact_Person')} onChange={v => setVal('Contact_Person', v)} />
         <TextField label="Contact No" name="Contact_No" type="tel" required value={str('Contact_No')} onChange={v => setVal('Contact_No', v)} />
         <TextField label="Email Address" name="Email_Address" type="email" required value={str('Email_Address')} onChange={v => setVal('Email_Address', v)} />
-        <SelectField label="Position Held" name="Position_Held" value={str('Position_Held')} options={['Director', 'Shareholder', 'Public Officer']} onChange={v => setVal('Position_Held', v)} />
       </fieldset>
 
-      <fieldset className="grid grid-cols-1 gap-3">
+      <fieldset data-form-step-size={SERVICES_OPTIONS.length} className="grid grid-cols-1 gap-3">
         <legend>Services Required *</legend>
         {SERVICES_OPTIONS.map(service => (
           <CheckboxField

@@ -10,11 +10,12 @@ type Answer = {label: string; value: string};
 type Props = Omit<FormHTMLAttributes<HTMLFormElement>, 'onSubmit'> & {
   onSubmit?: (event: FormEvent<HTMLFormElement>) => void | Promise<void>;
   errorFieldIds?: string[];
+  firstStepSize?: number;
 };
 
 /** Presentation only: existing form state, validation rules and submission handlers stay intact. */
-export default function SteppedForm({children, className = '', onSubmit, errorFieldIds = [], ...props}: Props) {
-  const {steps, messages, actions} = buildFormSteps(children);
+export default function SteppedForm({children, className = '', onSubmit, errorFieldIds = [], firstStepSize, ...props}: Props) {
+  const {steps, messages, actions} = buildFormSteps(children, firstStepSize);
   const [page, setPage] = useState(0);
   const [review, setReview] = useState<Answer[][]>([]);
   const form = useRef<HTMLFormElement>(null);

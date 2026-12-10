@@ -135,6 +135,7 @@ export default function NewIndividualAbnApplicationPage() {
     <LegacyFormShell
       badge="Official Raikan Form 713 · 256-Bit SSL Transmission"
       title="New Individual ABN Application"
+      firstStepSize={6}
       status={status}
       reference={reference}
       errorMessage={errorMessage}
@@ -145,7 +146,7 @@ export default function NewIndividualAbnApplicationPage() {
       onSubmit={handleSubmit}
     >
       <fieldset className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-        <legend>Client Status &amp; Contact Details</legend>
+        <legend>Client Status &amp; Personal Details</legend>
         <BranchOfficeSelect name="Select_Branch_Office" value={str('Select_Branch_Office')} onChange={v => setVal('Select_Branch_Office', v)} />
         <RadioGroupField
           label="Are you existing client ?"
@@ -156,36 +157,47 @@ export default function NewIndividualAbnApplicationPage() {
           onChange={v => setVal('Are_you_existing_client', v)}
         />
         <TextField label="First Name" name="first_name" required value={str('first_name')} onChange={v => setVal('first_name', v)} />
-        <TextField label="Middle Name" name="Middle_Name" required value={str('Middle_Name')} onChange={v => setVal('Middle_Name', v)} />
+        <TextField label="Middle Name" name="Middle_Name" value={str('Middle_Name')} onChange={v => setVal('Middle_Name', v)} />
         <TextField label="Last Name" name="last_name" required value={str('last_name')} onChange={v => setVal('last_name', v)} />
+        <TextField label="Date of Birth" name={isExisting ? 'field_Afgci' : 'field_nIUHS'} type="date" required value={str(isExisting ? 'field_Afgci' : 'field_nIUHS')} onChange={v => setVal(isExisting ? 'field_Afgci' : 'field_nIUHS', v)} />
+      </fieldset>
+
+      <fieldset className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <legend>Contact Details</legend>
         <TextField label="Contact No" name="Contact_No" type="tel" required value={str('Contact_No')} onChange={v => setVal('Contact_No', v)} />
         <TextField label="Email Address" name="email" type="email" required value={str('email')} onChange={v => setVal('email', v)} />
       </fieldset>
 
       {isExisting ? (
-        <fieldset className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          <legend>Existing Client Address &amp; Birth Details</legend>
+        <fieldset data-form-step-size={5} className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <legend>Residential Address</legend>
           <TextField label="Address Line 1" name="field_GuDfP" required multiline colSpan2 value={str('field_GuDfP')} onChange={v => setVal('field_GuDfP', v)} />
           <TextField label="Address Line 2" name="field_OlxFP" multiline colSpan2 value={str('field_OlxFP')} onChange={v => setVal('field_OlxFP', v)} />
           <TextField label="Suburb" name="field_uIugc" value={str('field_uIugc')} onChange={v => setVal('field_uIugc', v)} />
           <TextField label="Zipcode" name="field_wKOAC" inputMode="numeric" maxLength={4} pattern="[0-9]{4}" value={str('field_wKOAC')} onChange={v => setVal('field_wKOAC', v)} />
           <StateSelect label="State" name="field_awnQn" value={str('field_awnQn')} onChange={v => setVal('field_awnQn', v)} />
-          <TextField label="Date of Birth" name="field_Afgci" type="date" required value={str('field_Afgci')} onChange={v => setVal('field_Afgci', v)} />
         </fieldset>
       ) : (
         <>
-          <fieldset className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <legend>Address, Birth &amp; Banking Details</legend>
+          <fieldset data-form-step-size={5} className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <legend>Residential Address</legend>
             <TextField label="Address Line 1" name="field_EyzGY" required multiline colSpan2 value={str('field_EyzGY')} onChange={v => setVal('field_EyzGY', v)} />
             <TextField label="Address Line 2" name="field_ZgAeb" multiline colSpan2 value={str('field_ZgAeb')} onChange={v => setVal('field_ZgAeb', v)} />
             <TextField label="Suburb" name="field_hDLfK" value={str('field_hDLfK')} onChange={v => setVal('field_hDLfK', v)} />
             <TextField label="Zipcode" name="field_ILniz" inputMode="numeric" maxLength={4} pattern="[0-9]{4}" value={str('field_ILniz')} onChange={v => setVal('field_ILniz', v)} />
             <StateSelect label="State" name="field_LhAeY" value={str('field_LhAeY')} onChange={v => setVal('field_LhAeY', v)} />
-            <TextField label="Date of Birth" name="field_nIUHS" type="date" required value={str('field_nIUHS')} onChange={v => setVal('field_nIUHS', v)} />
-            <TextField label="TFN" name="TFN" inputMode="numeric" minLength={8} maxLength={11} pattern="[0-9\s-]{8,11}" value={str('TFN')} onChange={v => setVal('TFN', v)} />
-            <TextField label="BSB (Make sure it is correct !)" name="BSB" inputMode="numeric" minLength={6} maxLength={7} pattern="[0-9\s-]{6,7}" placeholder="062-000" value={str('BSB')} onChange={v => setVal('BSB', v)} />
+          </fieldset>
+
+          <fieldset className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <legend>Banking Details</legend>
+            <TextField label="BSB (Make sure it is correct !)" name="BSB" required inputMode="numeric" minLength={6} maxLength={7} pattern="[0-9\s-]{6,7}" placeholder="062-000" value={str('BSB')} onChange={v => setVal('BSB', v)} />
             <TextField label="Account No (Make sure it is correct !)" name="Account_No" required inputMode="numeric" maxLength={20} pattern="[0-9\s-]{4,20}" value={str('Account_No')} onChange={v => setVal('Account_No', v)} />
-            <TextField label="Bank Name" name="bank_name" required value={str('bank_name')} onChange={v => setVal('bank_name', v)} />
+            <TextField label="Bank Name" name="bank_name" value={str('bank_name')} onChange={v => setVal('bank_name', v)} />
+          </fieldset>
+
+          <fieldset className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <legend>Tax &amp; Referral Details</legend>
+            <TextField label="TFN" name="TFN" inputMode="numeric" minLength={8} maxLength={11} pattern="[0-9\s-]{8,11}" value={str('TFN')} onChange={v => setVal('TFN', v)} />
             <TextField label="Referred By" name="Refferred_By" value={str('Refferred_By')} onChange={v => setVal('Refferred_By', v)} />
           </fieldset>
 

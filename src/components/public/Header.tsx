@@ -22,7 +22,7 @@ export default function Header({offices}:{offices:{id:string;city:string;phone:s
   return (
     <header className="site-header" onKeyDown={event => { if (event.key === 'Escape') { close(); event.currentTarget.querySelector<HTMLButtonElement>('.menu-toggle')?.focus(); } }}>
       <div className="header-inner">
-        <Link href="/" className="wordmark" aria-label="Raikan Corporation home" onClick={close}><Image src="/images/logo.png" alt="Raikan Corporation" width={1871} height={840} sizes="(max-width: 640px) 128px, (min-width: 1100px) 12vw, 180px" priority /></Link>
+        <Link href="/" className="wordmark" aria-label="Raikan Corporation home" onClick={close}><Image src="/images/logo.png" alt="Raikan Corporation" width={1871} height={840} sizes="(max-width: 640px) 128px, 160px" priority /></Link>
         <nav aria-label="Main navigation" className="desktop-navigation">
           {navigation.map(item=><Link key={item.href} href={item.href} aria-current={isCurrent(item.href)?'page':undefined}>{item.label}</Link>)}
         </nav>

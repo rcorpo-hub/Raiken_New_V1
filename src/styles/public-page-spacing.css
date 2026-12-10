@@ -1,3 +1,20 @@
+/* One logo size for every public page, independent of viewport or home scaling. */
+.public-site {
+  --public-logo-width: 160px;
+}
+
+.public-site .site-header .header-inner > .wordmark,
+.public-site .site-footer.footer-expanded .footer-brand > .wordmark {
+  width: var(--public-logo-width);
+  max-width: 100%;
+}
+
+.public-site .site-header .header-inner > .wordmark img,
+.public-site .site-footer.footer-expanded .footer-brand > .wordmark img {
+  width: 100%;
+  height: auto;
+}
+
 /* Use the Information / News canvas for every public page. Inner form and
    reading widths remain independent so their content stays comfortable. */
 .public-site .site-main {
@@ -95,8 +112,18 @@
 /* Keep the same content canvas and header placement as Information / News
    on large monitors; only the homepage's internal composition differs. */
 @media (min-width: 1600px) {
-  .public-site .site-header .header-inner > .wordmark {
-    width: clamp(180px, 12vw, 270px);
+  /* Align the shared chrome with the 1440px page canvas on large monitors. */
+  .public-site .site-header .header-inner,
+  .public-site .site-footer .footer-content {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: 48px;
+  }
+
+  .public-site .site-footer.footer-expanded {
+    padding-inline: 0;
   }
 
   .public-site:has(.home-split) {
@@ -119,18 +146,19 @@
   }
 
   .public-site .site-main > .people-page > .inner-hero h1 {
-    font-size: 66px;
-    line-height: 1.08;
     margin-bottom: 20px;
   }
 
   .public-site .site-main > .people-page > .inner-hero .inner-lead {
-    font-size: 18px;
     margin-bottom: 20px;
   }
 }
 
 @media (max-width: 640px) {
+  .public-site {
+    --public-logo-width: 128px;
+  }
+
   .public-site .site-main {
     --section-space: 40px;
     --section-space-wide: 52px;

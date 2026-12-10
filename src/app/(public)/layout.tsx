@@ -6,6 +6,7 @@ import '@/styles/client-updates.css';
 import '@/styles/stepped-forms.css';
 import '@/styles/public-page-spacing.css';
 import '@/styles/footer-responsive.css';
+import '@/styles/public-typography.css';
 import {getPublicOffices} from '@/lib/workspace/public-content';
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {

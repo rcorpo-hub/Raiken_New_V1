@@ -1,0 +1,80 @@
+/* Shared public type roles. Sizes stop growing at desktop; page compositions
+   can change without introducing another heading or paragraph scale. */
+.public-site {
+  --type-page-title: 4rem;
+  --type-section-title: 2.5rem;
+  --type-card-title: 1.875rem;
+  --type-content-title: 2rem;
+  --type-small-title: 1.5rem;
+  --type-lead: 1.125rem;
+  --type-body: 1rem;
+  --type-reading: 1.125rem;
+  --type-label: .6875rem;
+}
+
+.public-site .site-main h1,
+.public-site:has(.home-split) .home-split .paper-hero h1 {
+  font-size: var(--type-page-title);
+  line-height: 1.08;
+}
+
+.public-site .site-header .header-inner .desktop-navigation a,
+.public-site .site-header .header-inner .header-actions .button,
+.public-site:has(.home-split) .home-split .folder-copy .button {
+  font-size: var(--type-body);
+}
+
+.public-site .site-main .editorial-page .form-subgroup h3 {
+  font-size: var(--type-card-title);
+  line-height: 1.12;
+}
+
+.public-site:has(.home-split) .home-split :is(.folder-copy, .next-step) h2,
+.public-site:has(.home-split) .home-image-story h2 {
+  font-size: var(--type-section-title);
+  line-height: 1.12;
+}
+
+.public-site .site-main .creative-inner .inner-lead,
+.public-site .site-main .editorial-page .page-intro-copy > p:last-child,
+.public-site:has(.home-split) .home-split .paper-hero p {
+  font-size: var(--type-lead);
+  line-height: 1.65;
+}
+
+.public-site .site-main .creative-inner :is(
+  .people-lead, .people-lead-note, .person-card, .inner-section-heading,
+  .library-topic-card, .library-news-note, .inner-next-step, .inner-empty,
+  .contact-chooser-heading, .contact-choice-panel, .journal-story
+) p:not(.inner-eyebrow),
+.public-site:has(.home-split) .home-split :is(.folder-copy, .next-step) p,
+.public-site:has(.home-split) .home-image-story-copy > p:not(.home-image-story-eyebrow) {
+  font-size: var(--type-body);
+  line-height: 1.65;
+}
+
+.public-site .site-main .creative-inner .inner-eyebrow,
+.public-site:has(.home-split) .home-image-story-eyebrow {
+  font-size: var(--type-label);
+  line-height: 1.5;
+}
+
+@media (max-width: 1023px) {
+  .public-site {
+    --type-page-title: 3rem;
+    --type-section-title: 2.25rem;
+    --type-card-title: 1.75rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .public-site {
+    --type-page-title: 2.5rem;
+    --type-section-title: 2rem;
+    --type-card-title: 1.625rem;
+    --type-content-title: 1.875rem;
+    --type-small-title: 1.375rem;
+    --type-lead: 1.0625rem;
+    --type-reading: 1.0625rem;
+  }
+}

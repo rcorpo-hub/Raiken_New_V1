@@ -40,7 +40,7 @@ const NEXT_STEP_LABEL: Partial<Record<StepKey, string>> = {
   review: 'review'
 };
 
-export const ClientIntakeWizard: React.FC = () => {
+export const ClientIntakeWizard: React.FC<{preview?: boolean}> = ({preview = false}) => {
   const [step, setStep] = useState<StepKey>('start');
   const [partyIndex, setPartyIndex] = useState(0);
   /** Short screens partition each stage; validation ownership is defined in screens.ts. */
@@ -51,7 +51,7 @@ export const ClientIntakeWizard: React.FC = () => {
   const [touched, setTouched] = useState<Set<string>>(() => new Set());
   const [returnToReview, setReturnToReview] = useState(false);
   const [uploadsInFlight, setUploadsInFlight] = useState(0);
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState(preview);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [loadError, setLoadError] = useState('');
   const [restoredNotice, setRestoredNotice] = useState(false);
@@ -62,7 +62,7 @@ export const ClientIntakeWizard: React.FC = () => {
   const [returningUser, setReturningUser] = useState('');
   const [showNextStepsModal, setShowNextStepsModal] = useState(false);
 
-  const sync = useSessionSync(ready && !submission);
+  const sync = useSessionSync(ready && !submission, preview);
   const saveImmediatelyRef = useRef(false);
   // Saved answers are applied once per page; re-running effects (StrictMode, hot reload)
   // must never overwrite newer answers with the snapshot loaded at start-up.
@@ -87,6 +87,7 @@ export const ClientIntakeWizard: React.FC = () => {
   // Restore before mounting editable steps. A late draft must not overwrite
   // new choices, and setup must initialise from the restored participant count.
   useEffect(() => {
+    if (preview) return;
     let cancelled = false;
     setLoadError('');
     (async () => {
@@ -111,16 +112,16 @@ export const ClientIntakeWizard: React.FC = () => {
     })();
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loadAttempt]);
+  }, [loadAttempt, preview]);
 
   // ─── Save every change to the server ───────────────────────────────────────
   useEffect(() => {
-    if (!ready || submission) return;
+    if (preview || !ready || submission) return;
     const immediate = saveImmediatelyRef.current;
     saveImmediatelyRef.current = false;
     sync.queueSave({ formData, currentStep: stepToNumber(role, step), partyIndex: Math.max(0, partyIndex) }, immediate);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [formData, step, partyIndex, ready]);
+  }, [formData, step, partyIndex, ready, preview]);
 
   /** Marks the next state change as important enough to save without waiting. */
   const saveSoon = () => { saveImmediatelyRef.current = true; };
@@ -397,6 +398,7 @@ export const ClientIntakeWizard: React.FC = () => {
 
   // ─── Submission (API → Supabase → confirmation email) ─────────────────────
   const handleSubmitIntake = () => {
+    if (preview) return;
     if (submittingRef.current || isSubmitting) return; // a double click must never send the form twice
     const declarationErrors = errorsForStep('review');
     setAttempted(a => ({ ...a, review: true }));
@@ -418,6 +420,7 @@ export const ClientIntakeWizard: React.FC = () => {
   };
 
   const handleConfirmFinalSubmit = async () => {
+    if (preview) return;
     if (submittingRef.current) return;
     submittingRef.current = true;
     setIsSubmitting(true);
@@ -494,7 +497,9 @@ export const ClientIntakeWizard: React.FC = () => {
   };
 
   const saveState = saveStateFor(sync.status, sync.lastSavedAt, uploadsInFlight > 0, formData.roleConfirmed);
-  const saveStatus = <SaveStatus state={saveState} lastSavedAt={sync.lastSavedAt} errorMessage={sync.errorMessage} />;
+  const saveStatus = preview
+    ? <p className="rk-footnote">Preview only — answers clear on refresh and cannot be submitted.</p>
+    : <SaveStatus state={saveState} lastSavedAt={sync.lastSavedAt} errorMessage={sync.errorMessage} />;
 
   // ─── Render ────────────────────────────────────────────────────────────────
   if (!ready) {
@@ -534,7 +539,7 @@ export const ClientIntakeWizard: React.FC = () => {
 
   let primaryLabel: string;
   const nextScreen = screens[screenIndex + 1];
-  if (isFinalScreen) primaryLabel = isSubmitting ? 'Sending…' : 'Send my form';
+  if (isFinalScreen) primaryLabel = preview ? 'Submission unavailable in preview' : isSubmitting ? 'Sending…' : 'Send my form';
   else if (returnToReview && Object.keys(liveErrors).length === 0) primaryLabel = 'Save and return to review';
   else if (nextScreen) primaryLabel = `Continue to ${nextScreen.short}`;
   else if (step === 'people' && partyIndex < total - 1) primaryLabel = `Continue to ${roleLower} ${partyIndex + 2}`;
@@ -658,7 +663,7 @@ export const ClientIntakeWizard: React.FC = () => {
           type="button"
           className="rk-primary"
           onClick={isFinalScreen ? handleSubmitIntake : handleNext}
-          disabled={isSubmitting || (isFinalScreen && uploadsInFlight > 0)}
+          disabled={isSubmitting || (isFinalScreen && (preview || uploadsInFlight > 0))}
           aria-busy={isSubmitting || undefined}
         >
           {isSubmitting && <span className="rk-spinner" aria-hidden="true" />}
